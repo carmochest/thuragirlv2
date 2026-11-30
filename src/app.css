@@ -1606,3 +1606,5 @@ html.night .demo-bar a{background:#0F1514;color:#fff}
 /* plan names line up whether or not a plan carries a tag */
 .plh{min-height:26px}
 .setc .plan .plh .tag{background:var(--m-surface)}
+/* page titles start on the same left edge as the cards below them */
+@container stage (max-width:719px){ .pgh{padding-left:2px;padding-right:0} }
