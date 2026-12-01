@@ -27,15 +27,20 @@
   if (!key) return;
   var art = LOOKS[key];
 
+  // Only the logo at the top of the page and the browser tab icon dress up. Every other mascot on the page stays everyday.
+  var TOP = ".logo > svg.tg > use, svg.mb-logo > use";
+
   function draw() {
-    var sym = document.getElementById("tg");
-    if (!sym || sym.getAttribute("data-festive")) return;
-    sym.setAttribute("data-festive", key);
+    var base = document.getElementById("tg");
+    if (!base || document.getElementById("tg-f")) return;
+    var sym = document.createElementNS(NS, "symbol");
+    sym.setAttribute("id", "tg-f"); sym.setAttribute("viewBox", base.getAttribute("viewBox"));
     sym.innerHTML = art;
     sym.style.overflow = "visible";                      // hats and drops sit outside the head's own box
+    base.parentNode.appendChild(sym);
     document.documentElement.setAttribute("data-festive", key);
     var css = document.createElement("style");
-    css.textContent = "svg.tg{overflow:visible}" +
+    css.textContent = "svg.tgf{overflow:visible}" +
       ".tgf-logo{position:relative;display:inline-flex;line-height:0}.tgf-logo>img{clip-path:inset(0 0 0 21%)}" +
       ".tgf-logo>svg.tg{position:absolute;left:-.4%;top:-1.96%;width:19.76%;height:auto;aspect-ratio:50/52;margin:0}";
     document.head.appendChild(css);
@@ -45,19 +50,34 @@
     for (var i = 0; i < links.length; i++) { links[i].removeAttribute("sizes"); links[i].type = "image/svg+xml"; links[i].href = uri; }
   }
 
-  // The website's wordmark is a picture with the everyday head in it: hide that head and stand the festive one in its place.
-  function logos() {
-    var imgs = document.querySelectorAll('img[src*="logo-day."],img[src*="logo-night."]');
-    for (var i = 0; i < imgs.length; i++) {
-      var img = imgs[i], wrap = document.createElement("span"), svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
-      if (img.parentNode.className === "tgf-logo") continue;
-      wrap.className = "tgf-logo"; img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
-      svg.setAttribute("class", "tg"); svg.setAttribute("viewBox", "7 4 50 52"); svg.setAttribute("aria-hidden", "true");
-      use.setAttribute("href", "#tg"); svg.appendChild(use); wrap.appendChild(svg);
+  // The app's top logo is a drawing: point it at the festive head.
+  function tops() {
+    var u = document.querySelectorAll(TOP);
+    for (var i = 0; i < u.length; i++) {
+      if (u[i].getAttribute("href") === "#tg-f") continue;
+      u[i].setAttribute("href", "#tg-f"); u[i].parentNode.classList.add("tgf");
     }
   }
 
-  function go() { draw(); logos(); }
+  // The website's top wordmark is a picture with the everyday head in it: hide that head and stand the festive one in its place.
+  function logos() {
+    var imgs = document.querySelectorAll('header a.logo > img[src*="logo-day."],header a.logo > img[src*="logo-night."]');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i], wrap = document.createElement("span"), svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
+      wrap.className = "tgf-logo"; img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      svg.setAttribute("class", "tg tgf"); svg.setAttribute("viewBox", "7 4 50 52"); svg.setAttribute("aria-hidden", "true");
+      use.setAttribute("href", "#tg-f"); svg.appendChild(use); wrap.appendChild(svg);
+    }
+  }
+
+  var watching = false;
+  function go() {
+    draw(); tops(); logos();
+    if (!watching && window.MutationObserver && document.body) {     // the app builds some screens after the page loads
+      watching = true;
+      new MutationObserver(tops).observe(document.body, { childList: true, subtree: true });
+    }
+  }
   draw();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
