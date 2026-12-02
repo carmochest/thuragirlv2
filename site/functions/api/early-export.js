@@ -10,6 +10,7 @@
 
 const KEY_FINGERPRINTS = [
   // "64 hex characters", one line per key
+  "df2df9d363bc25e31af1da9fa634b831e59173b57e0819bfe998a2693242e8bf", // weekly sign-up email, added 2 Dec 2026
 ];
 
 const FIELDS = [
