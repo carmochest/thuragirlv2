@@ -1384,6 +1384,8 @@
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var dlg = $("#early"), plan = "", form = $("#early-form"), em = $("#early-email"), err = $("#early-err"), go = $("#early-go");
   var more = $("#early-more"), qf = $("#early-q"), qerr = $("#early-q-err"), qgo = $("#early-q-go"), saved = null;
+  /* preview copies of the site have no database: there the form is shown but nothing is saved */
+  var TRIAL = !/(^|\.)thuragirl\.com$/.test(location.hostname);
   /* a friend's link can carry the code: thuragirl.com/?ref=CODE#early */
   var ref = ((/[?&]ref=([A-Za-z0-9_-]{2,24})(?:&|$)/.exec(location.search) || [])[1] || "").toUpperCase();
   if (ref) qf.elements.ref.value = ref;
@@ -1419,7 +1421,10 @@
         if (d && d.token){ saved = { email: v, token: d.token }; panel("more"); $("#early-more-h").focus({ preventScroll: true }); }
         else done(false);
       })
-      .catch(function(r){ showErr(r && r.status === 400 ? "bad" : "net"); })
+      .catch(function(r){
+        if (TRIAL && !(r && r.status === 400)){ saved = { trial: true }; panel("more"); $("#early-more-h").focus({ preventScroll: true }); return; }
+        showErr(r && r.status === 400 ? "bad" : "net");
+      })
       .then(function(){ go.disabled = false; });
   });
   /* tapping a chosen answer again clears it */
@@ -1433,6 +1438,7 @@
     var a = { name: qf.elements.name.value.trim(), biz: qf.elements.biz.value.trim(), contact: qf.elements.contact.value.trim(), ref: qf.elements.ref.value.trim(), biz_type: pick("biz_type"), years: pick("years"), vat: pick("vat"), books: pick("books"), app: pick("app") };
     var any = false; for (var k in a) if (a[k] && !(k === "ref" && a[k].toUpperCase() === ref)) any = true;
     if (!any || !saved){ done(false); return; }
+    if (saved.trial){ done(true); return; }
     qgo.disabled = true; qerr.hidden = true;
     post({ email: saved.email, token: saved.token, answers: a, company: "" })
       .then(function(){ done(true); })
