@@ -21,7 +21,9 @@ const CHOICES = {
   app: ["flowaccount", "peak", "excel", "paper", "other"],
 };
 // Typed answers and their longest length. "biz" is the company name ("company" is the honeypot).
-const TEXTS = { name: 80, biz: 120, contact: 60 };
+const TEXTS = { name: 80, biz: 120, line: 60 };
+// Phone arrives in international form (+66812345678); anything else is dropped.
+const PHONE = /^\+[1-9]\d{6,14}$/;
 
 const COLUMNS = {
   plan: "TEXT",
@@ -31,7 +33,8 @@ const COLUMNS = {
   token: "TEXT",
   name: "TEXT",
   company_name: "TEXT",
-  contact: "TEXT",
+  phone: "TEXT",
+  line_id: "TEXT",
   biz_type: "TEXT",
   years: "TEXT",
   vat: "TEXT",
@@ -123,15 +126,16 @@ async function saveAnswers(db, b, email) {
   const v = {};
   for (const [k, max] of Object.entries(TEXTS)) v[k] = text(a[k], max);
   for (const [k, list] of Object.entries(CHOICES)) v[k] = list.includes(a[k]) ? a[k] : null;
+  const phone = typeof a.phone === "string" && PHONE.test(a.phone) ? a.phone : null;
   const ref = refCode(a.ref);
 
   const res = await withTable(db, () =>
     db
       .prepare(
-        "UPDATE early_access SET name = ?3, company_name = ?4, contact = ?5, biz_type = ?6, years = ?7, vat = ?8, books = ?9, app = ?10, " +
-          "ref_code = COALESCE(?11, ref_code), answered_at = ?12 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
+        "UPDATE early_access SET name = ?3, company_name = ?4, phone = ?5, line_id = ?6, biz_type = ?7, years = ?8, vat = ?9, books = ?10, app = ?11, " +
+          "ref_code = COALESCE(?12, ref_code), answered_at = ?13 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
       )
-      .bind(email, token, v.name, v.biz, v.contact, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString())
+      .bind(email, token, v.name, v.biz, phone, v.line, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString())
       .run()
   );
   if (!res.meta || !res.meta.changes) return json({ error: "token" }, 403);
