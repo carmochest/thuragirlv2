@@ -2370,5 +2370,21 @@ html.night .mb-act{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -1
 .mb-act .mb-p[hidden]{display:none}
 .mb-acts .mb-more{margin-top:-2px}
 @media (max-width:360px){ .mb-act{grid-template-columns:minmax(0,1fr) auto} .mb-act .mb-bi{display:none} }
+/* what I took care of: results in groups, each line opens its proof */
+.mb-rcpt.res{gap:14px;padding:18px 18px 20px}
+.mb-rg{display:grid;gap:0}
+.mb-rgh{display:flex;align-items:baseline;gap:8px;padding:0 2px 2px}
+.mb-rgh b{font:800 12.5px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--m-hint)}
+html.night .mb-rgh b{color:#8ED9D0}
+html[lang="th"] .mb-rgh b,.mb-rgh b:lang(th){letter-spacing:0;font-size:13.5px}
+.mb-rgh small{font:600 12.5px var(--font-display);color:var(--m-mute)}
+.mb-rcpt.res .mb-rl{align-items:center;gap:12px;padding:11px 2px;min-height:44px;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.45;color:inherit;background:none;border:0;border-radius:0}
+.mb-rcpt.res .mb-rl + .mb-rl{border-top:1px solid var(--m-line)}
+.mb-rcpt.res .mb-rl span{flex:1;min-width:0}
+.mb-rcpt.res .mb-rl.tap{cursor:pointer}
+.mb-rcpt.res .mb-rl .i.go{width:16px;height:16px;padding:0;background:none;color:var(--m-mute);opacity:.6;margin:0}
+.mb-rcpt.res .mb-rt{margin-top:0;font-size:14px;align-items:center}
+.mb-rcpt.res .mb-rt b{font-size:19px;white-space:nowrap}
+.mb-rcpt.res .mb-how{margin-top:-6px}
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
