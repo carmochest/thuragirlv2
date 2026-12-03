@@ -2428,11 +2428,27 @@ function renderBrief(){
   function dTH(s2){ var d2 = day(s2); return d2.getDate() + " " + mth(MONTH[d2.getMonth()]); }
   var bparts = []; bparts.push(["i-trend", L(esc(mName) + " so far: revenue " + bb(baht(F.rev)) + ", costs " + bb(baht(F.exp)) + ", " + (K >= 0 ? "profit " + bb(baht(K)) + " (" + bb(mgP.toFixed(1) + "%") + " of revenue)" : "a loss of " + bb(baht(-K))) + (F.d != null && Math.abs(F.d) < 200 && K > 0 ? ", " + bb((F.d >= 0 ? "+" : "−") + pctTxt(F.d)) + " on last month" : "") + ". ",
     esc(mT) + " ถึงวันนี้ รายได้ " + bb(baht(F.rev)) + " ค่าใช้จ่าย " + bb(baht(F.exp)) + (K >= 0 ? " กำไร " + bb(baht(K)) + " (" + bb(mgP.toFixed(1) + "%") + " ของรายได้)" : " ขาดทุน " + bb(baht(-K))) + (F.d != null && Math.abs(F.d) < 200 && K > 0 ? " " + bb((F.d >= 0 ? "+" : "−") + pctTxt(F.d)) + " เทียบเดือนก่อน" : "") + "")]);
-  /* keep names capitalised: only common opening words are lowered after "First up:" */
-  var h0 = top.length ? (/^(Your|The|Pay|Add|Check|Send|Finish|Upload|Receipt|Invoice|Approve|Set)\b/.test(top[0].h) ? top[0].h.charAt(0).toLowerCase() + top[0].h.slice(1) : top[0].h) : "";
-  if (top.length) bparts.push(["i-check", ph === "evening" ? L("Tomorrow, start with: " + esc(h0), "พรุ่งนี้เริ่มที่: " + esc(T_(top[0].h))) : L("First up: " + esc(h0), "เรื่องแรก: " + esc(T_(top[0].h)))]);
-  else bparts.push(["i-check", L("Nothing needs you today", "วันนี้ไม่มีอะไรต้องทำ")]);
   if (nb) bparts.push(["i-clock", L("Next bill: " + esc(nb.to) + ", " + bb(baht(nb.amount)) + " on " + bb(nice(nb.due)), "บิลถัดไป: " + esc(T_(nb.to)) + " " + bb(baht(nb.amount)) + " วันที่ " + bb(dTH(nb.due)))]);
+  /* what needs a yes sits right under the headline, each with its own button, so reading and acting happen in one place */
+  if (top.length){
+    var al = el("div", "mb-acts");
+    al.appendChild(NI(el("span", "mb-al", ph === "evening" ? L("Pick these up first thing tomorrow", "พรุ่งนี้เริ่มจากเรื่องเหล่านี้ก่อน") : L("Late or due today", "เลยกำหนดหรือครบกำหนดวันนี้"))));
+    top.forEach(function(s, i){
+      var r = el("article", "mb-act" + (i === 0 ? " lead" : ""));
+      r.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
+      var tx = el("button", "mb-tx"); tx.type = "button"; tx.setAttribute("aria-expanded", "false");
+      tx.appendChild(el("h3", "", s.h));
+      var sub = el("span", "mb-as"); if (s.amt) sub.appendChild(el("b", "num", baht(s.amt))); if (s.late && s.late.txt) sub.appendChild(el("span", "mb-tag " + (s.late.cls || ""), s.late.txt));
+      if (sub.firstChild) tx.appendChild(sub);
+      r.appendChild(tx);
+      r.appendChild(btn("pill " + (i === 0 ? "acc" : "soft") + " act", s.btn, s.fn));
+      var more = el("p", "mb-p"); more.textContent = s.p; more.hidden = true; r.appendChild(more);
+      if (s.p) tx.addEventListener("click", function(){ var o = more.hidden; more.hidden = !o; tx.setAttribute("aria-expanded", String(o)); }); else tx.disabled = true;
+      al.appendChild(r);
+    });
+    if (restN > 0){ var lk = btn("mb-more", L(restN + (restN === 1 ? " more thing" : " more things") + " can wait. See all on Home", "อีก " + restN + " เรื่องรอได้ ดูทั้งหมดที่หน้าหลัก"), function(){ go(""); }); NI(lk); lk.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-chevr"/></svg>'); al.appendChild(lk); }
+    hero.appendChild(al);
+  }
   var bl = NI(el("ul", "mb-blurb"));
   bparts.forEach(function(x){ var li = el("li"); li.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + x[0] + '"/></svg></i><span>' + x[1].replace(/\.\s*$/, "") + '</span>'; bl.appendChild(li); });
   hero.appendChild(bl);
@@ -2449,25 +2465,6 @@ function renderBrief(){
   fitSpark(tiles[0].lastElementChild, spv);
   var ring = el("i", "mb-ring"); ring.style.setProperty("--p", mg.toFixed(1)); ring.appendChild(el("em", "num", Math.round(mg) + "%")); tiles[3].appendChild(ring);
   hero.appendChild(st); wrap.appendChild(hero);
-
-  // ── today's list
-  var ls = sec(ph === "evening" && top.length ? "Waits for tomorrow" : top.length ? "Needs you today" : "Nothing urgent today", top.length ? (ph === "evening" ? L("Pick these up first thing", "เริ่มจากเรื่องเหล่านี้ก่อน") : L("Only what is late or due today", "เฉพาะเรื่องที่เลยกำหนดหรือครบกำหนดวันนี้")) : "");
-  NI($(".mb-kick", ls) || el("i"));
-  if (!top.length) ls.appendChild(el("p", "mb-calm", "Nothing is late and nothing is due today."));
-  top.forEach(function(s, i){
-    var c = el("article", "mb-task" + (i === 0 ? " lead" : ""));
-    if (i === 0) c.appendChild(el("span", "mb-rib", "Start here"));
-    var hd = el("div", "mb-th"); hd.innerHTML = '<i class="mb-ic"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
-    var tx = el("div", "mb-tx"); tx.appendChild(el("h3", "", s.h)); if (s.late && s.late.txt) tx.appendChild(el("span", "mb-tag " + (s.late.cls || ""), s.late.txt)); hd.appendChild(tx); c.appendChild(hd);
-    var more = el("p", "mb-p"); more.textContent = s.p; more.hidden = true; c.appendChild(more);
-    var tg = el("button", "mb-why"); tg.type = "button"; tg.setAttribute("aria-expanded", "false"); tg.innerHTML = '<span>Details</span><svg class="i"><use href="#i-chev"/></svg>'; tg.setAttribute("aria-label", "Details");
-    tg.addEventListener("click", function(){ var o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", String(o)); c.classList.toggle("open", o); });
-    hd.appendChild(tg);
-    var ft = el("div", "mb-tf"); ft.appendChild(el("b", "num mb-amt", s.amt ? baht(s.amt) : "")); ft.appendChild(btn("pill soft act", s.btn, s.fn)); c.appendChild(ft);
-    ls.appendChild(c);
-  });
-  if (restN > 0){ var lk = btn("mb-more", L(restN + (restN === 1 ? " more thing" : " more things") + " can wait. See all on Home", "อีก " + restN + " เรื่องรอได้ ดูทั้งหมดที่หน้าหลัก"), function(){ go(""); }); NI(lk); lk.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-chevr"/></svg>'); ls.appendChild(lk); }
-  wrap.appendChild(ls);
 
   // ── insights, a swipeable rail
   var ns = noticed(u, B), big = F.expMix[0];

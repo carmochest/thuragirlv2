@@ -2354,5 +2354,21 @@ html.night .demo-bar a{background:#0F1514;color:#fff}
   body:has(> .demo-bar) .mock{padding-top:0}
   .demo-bar{padding-top:32px}
 } }
+/* morning brief: the day's asks live in the first card, each with its button */
+.mb-acts{display:grid;gap:8px;position:relative;z-index:1}
+.mb-al{font:700 12.5px var(--font-display);color:var(--m-mute);padding:0 4px}
+.mb-act{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;background:var(--m-surface);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -14px rgba(15,21,20,.18)}
+html.night .mb-act{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -10px rgba(0,0,0,.7)}
+.mb-act .mb-bi{width:34px;height:34px}.mb-act .mb-bi .i{width:17px;height:17px}
+.mb-act .mb-tx{border:0;background:none;color:inherit;text-align:left;padding:2px 0;display:grid;gap:3px;min-width:0;cursor:pointer;font:inherit}
+.mb-act .mb-tx:disabled{cursor:default}
+.mb-act .mb-tx h3{font:700 15.5px/1.3 var(--font-display);letter-spacing:-.01em;margin:0}
+.mb-as{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px}
+.mb-as b{font:800 14px var(--font-num)}
+.mb-act > .pill.act{min-width:88px;min-height:42px;justify-content:center;padding:0 16px}
+.mb-act .mb-p{grid-column:1/-1;margin:2px 0 0;background:var(--m-soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5}
+.mb-act .mb-p[hidden]{display:none}
+.mb-acts .mb-more{margin-top:-2px}
+@media (max-width:360px){ .mb-act{grid-template-columns:minmax(0,1fr) auto} .mb-act .mb-bi{display:none} }
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
