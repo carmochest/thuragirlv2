@@ -2400,5 +2400,7 @@ html[lang="th"] .mb-rgh b,.mb-rgh b:lang(th){letter-spacing:0;font-size:13.5px}
 @media (prefers-reduced-motion:reduce){ .mb-act .mb-tx,.mb-rcpt.res .mb-rl.tap,.mb-cv,.mb-rcpt.res .mb-rl .i.go{transition:none!important} .mb-act .mb-tx:active,.mb-rcpt.res .mb-rl.tap:active{scale:1} .mb-act .mb-p:not([hidden]){animation:none} }
 @media (min-width:601px){ .mb-act .mb-tx{min-height:44px;align-content:center} }
 .mb-acts .mb-more{min-height:44px}
+.mb-rcpt.res .mb-rt span{flex:1;min-width:0}
+.mb-rcpt.res .mb-rt b{flex:none}
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
