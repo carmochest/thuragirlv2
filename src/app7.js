@@ -74,8 +74,27 @@ function renderBrief(){
   var gr = wd === 1 && part === 0 && seed % 2 ? ["Happy Monday, ", "สุขสันต์วันจันทร์ คุณ "] : wd === 5 && seed % 2 ? ["Happy Friday, ", "สุขสันต์วันศุกร์ คุณ "] : pick(GREET);
   hero.appendChild(NI(el("p", "mb-hi", L(gr[0], gr[1]) + nm)));
   var hl = NI(el("h1", "mb-hl"));
-  hl.innerHTML = L("You have <em>" + esc(shortB(B.cash)) + "</em> in the bank" + (top.length ? ", and <em>" + top.length + (top.length === 1 ? " thing" : " things") + "</em> need" + (top.length === 1 ? "s" : "") + " you today." : ", and nothing needs you today."),
-    "มีเงินในบัญชี <em>" + esc(shortB(B.cash)) + "</em> " + (top.length ? "และวันนี้มี <em>" + top.length + " เรื่อง</em>รอคุณอยู่" : "และวันนี้ไม่มีอะไรรอคุณ"));
+  /* the headline is the day's story, not a count: what matters most this morning, picked in order of weight.
+     Under it, one line on where cash will stand once this week's known bills, payroll and taxes have gone out. */
+  function dTH(s2){ var d2 = day(s2); return d2.getDate() + " " + mth(MONTH[d2.getMonth()]); }
+  var t0 = today(), wEnd = addDays(t0, 6), wOut = 0, wLast = "";
+  function due(d0, a0){ if (d0 >= t0 && d0 <= wEnd && a0 > 0){ wOut += a0; if (d0 > wLast) wLast = d0; } }
+  (u.bills || []).forEach(function(v){ if (!v.paid) due(v.due, v.amount); });
+  if ((u.team || []).length && !u.done["pay:" + payKey()]) due(payDay(), payRun(u).net);
+  var TW = taxPack(u, B); if (TW) TW.forms.forEach(function(f){ due(f[3], f[2]); });
+  var lateI = (u.invoices || []).filter(function(v){ return !v.paid && v.due < t0; }), lateS = lateI.reduce(function(m, v){ return m + invTotal(v); }, 0), lateC = {}; lateI.forEach(function(v){ lateC[v.to] = 1; }); var lateN = Object.keys(lateC).length;
+  var sp90 = 0; (u.tx || []).forEach(function(x){ if (x.d > addDays(B.asOf, -90) && x.a < 0) sp90 -= x.a; });
+  var left = B.cash - wOut, tight = wOut > 0 && left < sp90 / 6, E = function(v){ return "<em>" + esc(v) + "</em>"; };
+  hl.innerHTML = tight
+    ? L("Cash gets tight this week: " + E(baht(Math.round(wOut))) + " is due out and " + E(shortB(B.cash)) + " is in the bank.", "สัปดาห์นี้เงินสดจะตึง มีรายจ่ายครบกำหนด " + E(baht(Math.round(wOut))) + " ขณะที่มีเงินในบัญชี " + E(shortB(B.cash)))
+    : lateN ? L(E(baht(Math.round(lateS))) + " is overdue from " + E(lateN + (lateN === 1 ? " customer" : " customers")) + ". Worth a nudge today.", "ลูกค้า " + E(lateN + " ราย") + " ค้างจ่ายเกินกำหนด " + E(baht(Math.round(lateS))) + " วันนี้ควรทวงค่ะ")
+    : top.length ? L(E(top.length + (top.length === 1 ? " thing" : " things")) + (top.length === 1 ? " needs" : " need") + " a yes today. Everything else is handled.", "วันนี้มี " + E(top.length + " เรื่อง") + "รอคุณกดยืนยัน ที่เหลือจัดการให้แล้ว")
+    : K > 0 ? L("Nothing needs you today. " + esc(mName) + " is " + E(baht(Math.round(K))) + " in profit so far.", "วันนี้ไม่มีอะไรรอคุณ เดือน" + esc(mT) + "กำไรแล้ว " + E(baht(Math.round(K))))
+    : L("Nothing needs you today. Books are up to date through " + E(nice(B.asOf)) + ".", "วันนี้ไม่มีอะไรรอคุณ บัญชีเป็นปัจจุบันถึงวันที่ " + E(dTH(B.asOf)));
+  var sub = NI(el("p", "mb-sub"));
+  sub.innerHTML = wOut > 0
+    ? L("You have <b>" + esc(shortB(B.cash)) + "</b> in the bank. <b>" + esc(baht(Math.round(wOut))) + "</b> is due out by <b>" + esc(nice(wLast)) + "</b>, leaving about <b>" + esc(shortB(left)) + "</b>.", "มีเงินในบัญชี <b>" + esc(shortB(B.cash)) + "</b> มีรายจ่ายครบกำหนด <b>" + esc(baht(Math.round(wOut))) + "</b> ภายในวันที่ <b>" + esc(dTH(wLast)) + "</b> จะเหลือประมาณ <b>" + esc(shortB(left)) + "</b>")
+    : L("You have <b>" + esc(shortB(B.cash)) + "</b> in the bank, and nothing is due out this week.", "มีเงินในบัญชี <b>" + esc(shortB(B.cash)) + "</b> สัปดาห์นี้ยังไม่มีรายจ่ายครบกำหนด");
   var PG = briefProgress(u, top);
   /* later in the day the headline reports progress against this morning's list */
   if (ph !== "morning" && PG.total){
@@ -85,16 +104,16 @@ function renderBrief(){
   }
   hero.appendChild(hl);
   if (ph !== "morning" && PG.total){ var pr = el("div", "mb-prog"); pr.style.setProperty("--p", Math.round(PG.done / PG.total * 100)); pr.appendChild(el("i")); hero.appendChild(pr); }
+  hero.appendChild(sub);
   var mgP = F.rev ? K / F.rev * 100 : 0, nb = (u.bills || []).filter(function(v){ return !v.paid && v.due >= today() && diffDays(v.due, today()) <= 7 && !top.some(function(t){ return t.k === "bill:" + v.id; }); }).sort(function(a, z){ return a.due < z.due ? -1 : 1; })[0];
   function bb(v){ return "<b>" + esc(v) + "</b>"; }
-  function dTH(s2){ var d2 = day(s2); return d2.getDate() + " " + mth(MONTH[d2.getMonth()]); }
   var bparts = []; bparts.push(["i-trend", L(esc(mName) + " so far: revenue " + bb(baht(F.rev)) + ", costs " + bb(baht(F.exp)) + ", " + (K >= 0 ? "profit " + bb(baht(K)) + " (" + bb(mgP.toFixed(1) + "%") + " of revenue)" : "a loss of " + bb(baht(-K))) + (F.d != null && Math.abs(F.d) < 200 && K > 0 ? ", " + bb((F.d >= 0 ? "+" : "−") + pctTxt(F.d)) + " on last month" : "") + ". ",
     esc(mT) + " ถึงวันนี้ รายได้ " + bb(baht(F.rev)) + " ค่าใช้จ่าย " + bb(baht(F.exp)) + (K >= 0 ? " กำไร " + bb(baht(K)) + " (" + bb(mgP.toFixed(1) + "%") + " ของรายได้)" : " ขาดทุน " + bb(baht(-K))) + (F.d != null && Math.abs(F.d) < 200 && K > 0 ? " " + bb((F.d >= 0 ? "+" : "−") + pctTxt(F.d)) + " เทียบเดือนก่อน" : "") + "")]);
   if (nb) bparts.push(["i-clock", L("Next bill: " + esc(nb.to) + ", " + bb(baht(nb.amount)) + " on " + bb(nice(nb.due)), "บิลถัดไป: " + esc(T_(nb.to)) + " " + bb(baht(nb.amount)) + " วันที่ " + bb(dTH(nb.due)))]);
   /* what needs a yes sits right under the headline, each with its own button, so reading and acting happen in one place */
   if (top.length){
     var al = el("div", "mb-acts");
-    al.appendChild(NI(el("span", "mb-al", ph === "evening" ? L("Pick these up first thing tomorrow", "พรุ่งนี้เริ่มจากเรื่องเหล่านี้ก่อน") : L("Late or due today", "เลยกำหนดหรือครบกำหนดวันนี้"))));
+    al.appendChild(NI(el("span", "mb-al", ph === "evening" ? L("Pick these up first thing tomorrow", "พรุ่งนี้เริ่มจากเรื่องเหล่านี้ก่อน") : L(top.length + (top.length === 1 ? " thing needs" : " things need") + " you today", "วันนี้มี " + top.length + " เรื่องรอคุณอยู่"))));
     top.forEach(function(s, i){
       var r = el("article", "mb-act" + (i === 0 ? " lead" : ""));
       r.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
