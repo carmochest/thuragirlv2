@@ -105,7 +105,7 @@ function renderBrief(){
       r.appendChild(tx);
       r.appendChild(btn("pill " + (i === 0 ? "acc" : "soft") + " act", s.btn, s.fn));
       var more = el("p", "mb-p"); more.textContent = s.p; more.hidden = true; r.appendChild(more);
-      if (s.p) tx.addEventListener("click", function(){ var o = more.hidden; more.hidden = !o; tx.setAttribute("aria-expanded", String(o)); }); else tx.disabled = true;
+      if (s.p){ tx.querySelector("h3").insertAdjacentHTML("beforeend", ' <svg class="i mb-cv" aria-hidden="true"><use href="#i-chev"/></svg>'); tx.addEventListener("click", function(){ var o = more.hidden; more.hidden = !o; tx.setAttribute("aria-expanded", String(o)); }); } else tx.disabled = true;
       al.appendChild(r);
     });
     if (restN > 0){ var lk = btn("mb-more", L(restN + (restN === 1 ? " more thing" : " more things") + " can wait. See all on Home", "อีก " + restN + " เรื่องรอได้ ดูทั้งหมดที่หน้าหลัก"), function(){ go(""); }); NI(lk); lk.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-chevr"/></svg>'); al.appendChild(lk); }
