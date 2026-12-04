@@ -55,7 +55,7 @@ function briefStrip(u){
   } else {
     tx.appendChild(el("b", "", briefName(ph)));
     var bits = [];
-    if (sum.total) bits.push(ph === "evening" ? L(sum.done + " of " + sum.total + " done", "ทำแล้ว " + sum.done + " จาก " + sum.total) : sum.left ? L(sum.left + " still need you", "รอคุณอีก " + sum.left) : L("All done", "เรียบร้อยหมดแล้ว"));
+    if (sum.total) bits.push(ph === "evening" ? (sum.done ? L(sum.done + " done today", "วันนี้เสร็จ " + sum.done + " เรื่อง") : L(sum.left + " for tomorrow", "ยกไปพรุ่งนี้ " + sum.left + " เรื่อง")) : sum.left ? L(sum.left + " still need you", "รอคุณอีก " + sum.left) : L("All done", "เรียบร้อยหมดแล้ว"));
     else bits.push(L("Nothing urgent", "ไม่มีเรื่องด่วน"));
     bits.push(L("Cash ", "เงินสด ") + baht(B.cash));
     tx.appendChild(el("small", "num", bits.join(" · ")));
@@ -125,20 +125,25 @@ function wrapDay(u, B, wrap){
     d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
   var c = el("div", "mw-card"); c.appendChild(flowCard(u, B, d, { usual: true })); s.appendChild(c); wrap.appendChild(s);
 }
-/* the wrap, part two: what tomorrow starts with, and the money that moves over the next seven days */
-function wrapTomorrow(u, B, wrap, acts, top){
-  var th = lang() === "th", t = today(), end = addDays(t, 7), ev = [], n = top.length, s = el("section", "mb-sec mw");
+/* the look ahead: the money that moves over the next seven days. In the evening it opens with what tomorrow starts with */
+function wrapTomorrow(u, B, wrap, acts, top, eve){
+  var th = lang() === "th", t0 = today(), t = eve ? t0 : addDays(t0, -1), end = addDays(t0, 7), ev = [], n = top.length, s = el("section", "mb-sec mw");
   function inTop(k){ return top.some(function(x){ return x.k === k; }); }
   (u.bills || []).forEach(function(v){ if (!v.paid && v.due > t && v.due <= end && !inTop("bill:" + v.id)) ev.push({ d: v.due, t: L("Pay " + v.to, "จ่าย " + T_(v.to)), a: v.amount, dir: "out", fn: function(){ openBill(v); } }); });
   (u.invoices || []).forEach(function(v){ if (!v.paid && v.due > t && v.due <= end) ev.push({ d: v.due, t: L(v.to + " is due to pay you", "ครบกำหนดที่ " + v.to + " ต้องจ่าย"), a: invTotal(v), dir: "in", fn: function(){ openInvoice(v); } }); });
   if ((u.team || []).length && !u.done["pay:" + payKey()]){ var pd = payDay(), nP = u.team.length; if (pd > t && pd <= end) ev.push({ d: pd, t: L("Payroll for " + nP + (nP === 1 ? " person" : " people"), "จ่ายเงินเดือน " + nP + " คน"), a: payRun(u).net, dir: "out", fn: function(){ go("team"); } }); }
   var T = taxPack(u, B); if (T) T.forms.forEach(function(f){ if (f[3] > t && f[3] <= end && f[2] > 0) ev.push({ d: f[3], t: L(f[0] + " to the Revenue Department", "นำส่ง" + T_(f[0])), a: f[2], dir: "out", fn: openTax }); });
   ev.sort(function(a, z){ return a.d < z.d ? -1 : a.d > z.d ? 1 : z.a - a.a; });
-  s.appendChild(secHead(L("Tomorrow", "พรุ่งนี้"), n ? L(n === 1 ? "Start with this one" : "Start with these " + n, "เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for you", "ไม่มีอะไรรออยู่")));
+  if (!eve && !ev.length) return;
+  var inn = ev.reduce(function(m, x){ return m + (x.dir === "in" ? x.a : 0); }, 0);
+  s.appendChild(eve ? secHead(L("Tomorrow", "พรุ่งนี้"), n ? L(n === 1 ? "Start with this one" : "Start with these " + n, "เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for you", "ไม่มีอะไรรออยู่"))
+    : secHead(L("The week ahead", "สัปดาห์นี้มีอะไรบ้าง"), L("Money due in and out over the next 7 days", "เงินเข้าและออกที่ครบกำหนดใน 7 วันข้างหน้า")));
   if (acts) s.appendChild(acts);
   if (ev.length){
     var c = el("div", "mw-card"), h = el("div", "mw-ch"), out = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0); h.setAttribute("data-noi18n", "");
-    h.appendChild(el("b", "", L("Coming up in the next 7 days", "อีก 7 วันข้างหน้า"))); if (out) h.appendChild(el("small", "num", L(baht(out) + " going out", "เงินออกรวม " + baht(out)))); c.appendChild(h);
+    if (eve){ h.appendChild(el("b", "", L("Coming up in the next 7 days", "อีก 7 วันข้างหน้า"))); if (out) h.appendChild(el("small", "num", L(baht(out) + " going out", "เงินออกรวม " + baht(out)))); }
+    else { h.appendChild(el("b", "num", out ? L(baht(out) + " going out", "เงินออกรวม " + baht(out)) : L(baht(inn) + " coming in", "เงินเข้ารวม " + baht(inn)))); if (out && inn) h.appendChild(el("small", "num", L(baht(inn) + " coming in", "เงินเข้ารวม " + baht(inn)))); }
+    c.appendChild(h);
     ev.slice(0, 5).forEach(function(x){
       var r = el("button", "mw-ev"), dd = day(x.d), dy = el("span", "mw-evd"); r.type = "button"; r.setAttribute("data-noi18n", ""); r.addEventListener("click", x.fn);
       dy.appendChild(el("small", "", th ? wdName(dd, true) : wdName(dd, false).toUpperCase())); dy.appendChild(el("b", "num", String(dd.getDate()))); r.appendChild(dy);
