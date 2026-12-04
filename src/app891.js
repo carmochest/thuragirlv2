@@ -162,13 +162,17 @@ function pastBriefs(u, B, wrap){
   for (i = 7; i >= 1; i--){ var d0 = addDays(t, -i); if (d0 >= B.first || saved[d0]) days.push(d0); }
   if (!days.length) return;
   var sec = el("section", "mb-sec mb-past"); sec.setAttribute("data-noi18n", "");
-  sec.appendChild(secHead(L("Past briefs", "สรุปย้อนหลัง"), days.length === 1 ? L("Yesterday", "เมื่อวาน") : L("The last " + days.length + " days. Tap a day to look back", "ย้อนหลัง " + days.length + " วัน แตะวันที่เพื่อดู")));
+  sec.appendChild(secHead(L("Past briefs", "สรุปย้อนหลัง"), L("In minus out, day by day. Tap a day to open", "เงินเข้าหักเงินออกของแต่ละวัน แตะวันที่เพื่อเปิดดู")));
   var dates = el("div", "mb-pdates"), panel = el("div", "mb-pday"); dates.setAttribute("role", "group"); dates.setAttribute("aria-label", L("Past briefs", "สรุปย้อนหลัง")); dates.style.setProperty("--n", days.length);
+  /* nothing is open to begin with: the row itself is the summary. Tapping a day opens it, tapping it again closes it */
+  var open = -1; panel.hidden = true;
   function show(ix){
-    $$("button", dates).forEach(function(x, j){ x.setAttribute("aria-pressed", String(j === ix)); });
+    if (ix === open) ix = -1; open = ix;
+    $$("button", dates).forEach(function(x, j){ x.setAttribute("aria-pressed", String(j === ix)); x.setAttribute("aria-expanded", String(j === ix)); });
+    panel.hidden = ix < 0; if (ix < 0) return;
     var d = days[ix], b = saved[d], sm = b && b.sum; panel.textContent = "";
     var top = el("div", "mb-pdh"); top.appendChild(el("b", "", dLabel(d, th, true)));
-    top.appendChild(el("span", "mb-pst" + (sm && sm.total && sm.done === sm.total ? " ok" : ""), !sm ? L("Brief not opened", "ไม่ได้เปิดสรุป") : sm.total ? L(sm.done + " of " + sm.total + " done", "ทำแล้ว " + sm.done + " จาก " + sm.total) : L("Nothing needed you", "ไม่มีอะไรต้องทำ"))); panel.appendChild(top);
+    if (sm) top.appendChild(el("span", "mb-pst" + (sm && sm.total && sm.done === sm.total ? " ok" : ""), sm.total ? L(sm.done + " of " + sm.total + " done", "ทำแล้ว " + sm.done + " จาก " + sm.total) : L("Nothing needed you", "ไม่มีอะไรต้องทำ"))); panel.appendChild(top);
     panel.appendChild(flowCard(u, B, d, { close: true }));
     if (sm && (sm.items || []).length){
       var lst = el("div", "mb-pl"); lst.appendChild(el("small", "mb-plh", L("That morning's list", "รายการของเช้าวันนั้น")));
@@ -177,13 +181,15 @@ function pastBriefs(u, B, wrap){
     }
   }
   days.forEach(function(d0, ix){
-    var d = day(d0), bt = el("button", "mb-pd"), sm = saved[d0] && saved[d0].sum; bt.type = "button";
+    var d = day(d0), bt = el("button", "mb-pd"), f = dayFlow(u, d0), has = f.nin || f.nout, a = Math.abs(f.net); bt.type = "button";
+    /* under each date, what the day left: money in minus money out, short enough to read in a row of seven */
+    var sh = a >= 1e6 ? (a / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : a >= 1e5 ? Math.round(a / 1e3) + "K" : a >= 1e3 ? (a / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(Math.round(a));
     bt.appendChild(el("small", "", th ? wdName(d, true) : wdName(d, false).toUpperCase()));
     bt.appendChild(el("b", "num", String(d.getDate())));
-    bt.appendChild(el("i", "mb-pdot" + (!sm ? " off" : sm.total && sm.done < sm.total ? " part" : "")));
-    bt.setAttribute("aria-label", dLabel(d0, th, true)); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
+    bt.appendChild(el("span", "num mb-pn" + (!has ? " no" : f.net >= 0 ? " up" : ""), !has ? "–" : (f.net >= 0 ? "+" : "−") + sh));
+    bt.setAttribute("aria-label", dLabel(d0, th, true) + ", " + (!has ? L("no money moved", "ไม่มีเงินเข้าออก") : f.net >= 0 ? L(baht(a) + " more in than out", "เงินเข้ามากกว่าออก " + baht(a)) : L(baht(a) + " more out than in", "เงินออกมากกว่าเข้า " + baht(a)))); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
   });
-  sec.appendChild(dates); sec.appendChild(panel); show(days.length - 1);
+  sec.appendChild(dates); sec.appendChild(panel);
   wrap.appendChild(sec);
 }
 /* the demo comes with a few past days, so Past briefs has something to show */

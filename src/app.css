@@ -1785,3 +1785,13 @@ html.night .mb-ins.v2 .mb-unit{color:#8ED9D0}
 .mb-r2 small{font-size:13.5px;line-height:1.4;color:var(--m-mute);overflow-wrap:anywhere}
 html[lang="th"] .mb-r2 b{font-weight:500}
 .mw-ch b.num{font:700 17px/1.2 var(--font-num)}
+/* past briefs: each day carries its own figure, so no marks need explaining */
+.mb-pd{padding:10px 0 9px;gap:5px}
+.mb-pn{font:700 11.5px/1 var(--font-num);letter-spacing:-.01em;color:var(--m-mute);white-space:nowrap}
+.mb-pn.up{color:var(--m-hint)}
+html.night .mb-pn.up{color:#8ED9D0}
+.mb-pn.no{opacity:.55}
+.mb-pd[aria-pressed="true"] .mb-pn,html.night .mb-pd[aria-pressed="true"] .mb-pn{color:var(--m-surface);opacity:.85}
+.mb-pday[hidden]{display:none}
+.mb-pdates{max-width:calc(var(--n,7)*76px)}
+@media (max-width:360px){ .mb-pn{font-size:10.5px} }
