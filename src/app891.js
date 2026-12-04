@@ -176,7 +176,7 @@ function pastBriefs(u, B, wrap){
     bt.appendChild(el("small", "", th ? wdName(d, true) : wdName(d, false).toUpperCase()));
     bt.appendChild(el("b", "num", String(d.getDate())));
     bt.appendChild(el("i", "mb-pdot" + (!sm ? " off" : sm.total && sm.done < sm.total ? " part" : "")));
-    bt.setAttribute("aria-label", dLabel(d0, th, true)); bt.addEventListener("click", function(){ show(ix); }); dates.appendChild(bt);
+    bt.setAttribute("aria-label", dLabel(d0, th, true)); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
   });
   sec.appendChild(dates); sec.appendChild(panel); show(days.length - 1);
   wrap.appendChild(sec);

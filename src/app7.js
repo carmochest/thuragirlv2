@@ -31,6 +31,8 @@ function noticed(u, B){
 function cap(s){ s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
 function renderBrief(){
   var u = me(), B = books(u), pg = $("#b-brief"); if (!B) return;
+  /* the page eases in when it is opened, not every time a tap redraws it */
+  var again = !!$("#b-brief > .mb") && pg.offsetParent !== null;
   $$("#b-brief > :not(.emptyP)").forEach(function(n){ n.remove(); });
   var th = lang() === "th", now = new Date(), TK = tasks(u), p = B.pack, F = B.fin.mtd, mName = MONTH[day(B.asOf).getMonth()], hr = briefHour(), nm = first(u), ph = briefPhase();
   var mT = th ? mth(mName) : mName, K = F.rev - F.exp;
@@ -45,7 +47,7 @@ function renderBrief(){
   TK.filter(function(x){ return x.k.indexOf("rev") !== 0 && ((x.late && x.late.cls === "bad") || (x.due && diffDays(x.due, today()) <= 1) || x.rank <= 1); }).forEach(function(x){ urgent.push({ ic: x.ic || "i-clock", h: x.story ? x.story.h : x.t, p: x.story ? x.story.p : (x.m || ""), btn: x.btn, fn: x.fn, k: x.k, amt: x.amt, late: x.late }); });
   var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN + laterBills(u).length - top.length;
 
-  var wrap = el("div", "mb");
+  var wrap = el("div", "mb" + (again || calm ? "" : " in"));
 
   // ── hero
   var hero = el("header", "mb-hero");
@@ -134,19 +136,7 @@ function renderBrief(){
   var bl = NI(el("ul", "mb-blurb"));
   bparts.forEach(function(x){ var li = el("li"); li.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + x[0] + '"/></svg></i><span>' + x[1].replace(/\.\s*$/, "") + '</span>'; bl.appendChild(li); });
   if (!eve) hero.appendChild(bl);
-  var st = el("div", "mb-stats");
-  [[L("Cash", "เงินสด"), baht(B.cash), B.cashD == null ? "" : (B.cashD >= 0 ? "↑ " : "↓ ") + pctTxt(B.cashD)],
-   [L("Revenue", "รายได้"), baht(F.rev), F.dIn == null ? mT : (F.dIn >= 0 ? "↑ " : "↓ ") + pctTxt(F.dIn)],
-   [L("Costs", "ค่าใช้จ่าย"), baht(F.exp), F.dOut == null ? mT : (F.dOut >= 0 ? "↑ " : "↓ ") + pctTxt(F.dOut)],
-   [L("Profit in ", "กำไรเดือน") + mT, (K < 0 ? "−" : "") + baht(Math.abs(K)), mgP.toFixed(1) + L("% margin", "% อัตรากำไร")]].forEach(function(x){
-    var t = NI(el("div", "mb-stat")); t.appendChild(el("span", "", x[0])); t.appendChild(el("b", "num", x[1])); if (x[2]) t.appendChild(el("small", "num", x[2])); st.appendChild(t);
-  });
-  var tiles = $$(".mb-stat", st), mg = F.rev ? Math.max(0, Math.min(100, K / F.rev * 100)) : 0;
-  var spv = B.series.map(function(z){ return z[1]; });
-  tiles[0].insertAdjacentHTML("beforeend", sparkSvg(spv, 120, 26).replace("br-spk", "br-spk mb-spk"));
-  fitSpark(tiles[0].lastElementChild, spv);
-  var ring = el("i", "mb-ring"); ring.style.setProperty("--p", mg.toFixed(1)); ring.appendChild(el("em", "num", Math.round(mg) + "%")); tiles[3].appendChild(ring);
-  if (!eve) hero.appendChild(st); else hero.classList.add("wrapd");
+  if (eve) hero.classList.add("wrapd");
   wrap.appendChild(hero);
   /* the wrap looks back, then ahead: how the latest day in the bank went, then what tomorrow and the week bring. Home keeps the totals and the full list */
   if (eve){ wrapDay(u, B, wrap); wrapTomorrow(u, B, wrap, top.length ? buildActs() : null, top); }

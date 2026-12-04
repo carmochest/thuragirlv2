@@ -1746,3 +1746,25 @@ html.night .mb-pdh .mb-pst.ok{color:#8ED9D0}
 @media screen and (min-width:1024px){ .mw-card,.mb-pday{padding:24px} .mw-net b{font-size:38px} }
 .mb-hl .nb{white-space:nowrap}
 .mb-pd .mb-pdot.off,.mb-pd[aria-pressed="true"] .mb-pdot.off{background:transparent;box-shadow:none}
+/* selected day reads like every other selected control in the app: ink on day, light on night */
+.mb-pd[aria-pressed="true"]{background:var(--m-ink);color:var(--m-surface)}
+.mb-pd[aria-pressed="true"] small{color:var(--m-surface);opacity:.72}
+.mb-pd[aria-pressed="true"] .mb-pdot{background:var(--m-surface)}
+.mb-pd[aria-pressed="true"] .mb-pdot.part{background:transparent;box-shadow:inset 0 0 0 1.5px var(--m-surface)}
+.mb-pd[aria-pressed="true"] .mb-pdot.off{background:transparent;box-shadow:none}
+html.night .mb-pd[aria-pressed="true"]{box-shadow:none}
+.mb-pd{transition:translate .18s cubic-bezier(.3,.7,.3,1),background .18s,color .18s,scale .16s}
+.mw-evd,.mw-evt{transition:background .18s,color .18s}
+@media (hover:hover){ .mb-pd:not([aria-pressed="true"]):hover{translate:0 -2px} .mw-ev:hover .mw-evd{background:color-mix(in srgb,var(--m-accent) 20%,transparent)} .mw-ev:hover .mw-evt{color:var(--m-hint)} html.night .mw-ev:hover .mw-evt{color:#8ED9D0} }
+/* opening the brief: each block settles in turn, and the in-against-out bar draws itself */
+@keyframes mbin{from{opacity:0;transform:translateY(14px)}}
+@keyframes mbbar{from{transform:scaleX(0)}}
+.mb.in > *{animation:mbin .55s cubic-bezier(.2,.8,.2,1) backwards}
+.mb.in > :nth-child(2){animation-delay:.07s}
+.mb.in > :nth-child(3){animation-delay:.14s}
+.mb.in > :nth-child(4){animation-delay:.21s}
+.mb.in > :nth-child(n+5){animation-delay:.28s}
+.mb.in .mw-bar i{transform-origin:left;animation:mbbar .8s .35s cubic-bezier(.2,.8,.2,1) backwards}
+.mb-pday.sw > *{animation:mbrev .26s cubic-bezier(.2,.8,.2,1) backwards}
+.mb-pday.sw .mw-bar i{transform-origin:left;animation:mbbar .5s cubic-bezier(.2,.8,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){ .mb.in > *,.mb.in .mw-bar i,.mb-pday.sw > *,.mb-pday.sw .mw-bar i{animation:none} .mb-pd,.mw-evd,.mw-evt{transition:none} .mb-pd:hover{translate:none} }
