@@ -59,16 +59,17 @@ function renderBrief(){
   TK.filter(function(x){ return x.k.indexOf("rev") !== 0 && ((x.late && x.late.cls === "bad") || (x.due && diffDays(x.due, today()) <= 1) || x.rank <= 1); }).forEach(function(x){ urgent.push({ ic: x.ic || "i-clock", h: x.story ? x.story.h : x.t, p: x.story ? x.story.p : (x.m || ""), btn: x.btn, fn: x.fn, k: x.k, amt: x.amt, late: x.late }); });
   var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN + laterBills(u).length - top.length;
 
-  var wrap = el("div", "mb" + (again || calm ? "" : " in"));
+  var wrap = el("div", "mb lv");
+  /* once today's brief has been wrapped up, the page is ThuraGirl saying so, with the past days under it. A new part of the
+     day (midday, evening) brings a new brief; "Read it again" reopens this one without unwrapping it */
+  var bd0 = briefDay(u), fx = mbFx; mbFx = false; if (!again) mbAgain = false;
+  if (bd0.wrap && bd0.wrap.ph === ph && !mbAgain){ briefDone(u, B, wrap, ph, nm, fx || !again); pg.appendChild(wrap); return; }
 
   // ── hero
-  var hero = el("header", "mb-hero");
-  var tr = el("div", "mb-top"), dt = el("div", "mb-dt");
-  dt.appendChild(NI(el("small", "", th ? now.toLocaleDateString("th-TH", { weekday: "short" }) : now.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase())));
-  dt.appendChild(el("b", "num", String(now.getDate()))); tr.appendChild(dt);
-  var tt = el("div", "mb-tt"); tt.appendChild(NI(el("span", "mb-name", briefName(ph)))); tt.appendChild(NI(el("span", "mb-meta", (th ? mth(MONTH[now.getMonth()]) + " " + (now.getFullYear() + 543) : MONTH[now.getMonth()] + " " + now.getFullYear()) + L(" · 2 min read", " · อ่าน 2 นาที")))); tr.appendChild(tt);
-  tr.insertAdjacentHTML("beforeend", '<svg class="tg mb-logo" width="40" height="42"><use href="#tg"/></svg>');
-  hero.appendChild(tr);
+  var hero = el("header", "lv-open lv-s");
+  hero.insertAdjacentHTML("beforeend", '<svg class="tg lv-tg" width="68" height="71" aria-hidden="true"><use href="#tg"/></svg>');
+  var wdl = now.toLocaleDateString(th ? "th-TH" : "en-GB", { weekday: "long" }), dl = th ? wdl + "ที่ " + now.getDate() + " " + mth(MONTH[now.getMonth()]) : wdl + " " + now.getDate() + " " + MONTH[now.getMonth()];
+  var pill = NI(el("p", "lv-pill")); pill.appendChild(el("b", "", briefName(ph))); pill.appendChild(el("span", "", dl)); hero.appendChild(pill);
   // one greeting and one sign-off per day, picked from a pool, so it isn't the same line every morning
   var seed = 0, dk = iso(now); for (var si = 0; si < dk.length; si++) seed = (seed * 31 + dk.charCodeAt(si)) >>> 0;
   function pick(a, o){ return a[(seed + (o || 0)) % a.length]; }
@@ -127,7 +128,6 @@ function renderBrief(){
   /* what needs a yes sits right under the headline, each with its own button, so reading and acting happen in one place */
   function buildActs(){
     var al = el("div", "mb-acts");
-    if (ph === "morning") al.appendChild(NI(el("span", "mb-al", L(top.length + (top.length === 1 ? " thing needs" : " things need") + " you today", "วันนี้มี " + top.length + " เรื่องรอคุณอยู่"))));
     top.forEach(function(s, i){
       var r = el("article", "mb-act" + (i === 0 ? " lead" : ""));
       r.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
@@ -144,9 +144,9 @@ function renderBrief(){
     if (restN > 0){ var lk = btn("mb-more", L(restN + (restN === 1 ? " more thing" : " more things") + " can wait. See all on Home", "อีก " + restN + " เรื่องรอได้ ดูทั้งหมดที่หน้าหลัก"), function(){ go(""); }); NI(lk); lk.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-chevr"/></svg>'); al.appendChild(lk); }
     return al;
   }
-  if (top.length && !eve) hero.appendChild(buildActs());
-  if (eve) hero.classList.add("wrapd");
   wrap.appendChild(hero);
+  /* the first thing after the headline is what needs a yes: its own part of the brief, and the only dark block on the page */
+  if (top.length && !eve){ var as = sec(L(top.length === 1 ? "First, one thing needs your yes." : "First, " + top.length + " things need your yes.", "เริ่มจาก " + top.length + " เรื่องที่รอคุณกดยืนยัน"), L(top.length === 1 ? "One tap and it is done" : "One tap each", top.length === 1 ? "แตะครั้งเดียวจบ" : "เรื่องละแตะเดียว")); NI($(".mb-sh", as)); as.classList.add("lv-yes"); as.appendChild(buildActs()); wrap.appendChild(as); }
   /* every brief looks back, then ahead: how the latest day in the bank went, then what is due. In the evening the look ahead
      opens with what tomorrow starts with. Home keeps the totals and the full list */
   wrapDay(u, B, wrap); wrapTomorrow(u, B, wrap, eve && top.length ? buildActs() : null, top, eve);
@@ -154,7 +154,7 @@ function renderBrief(){
   // ── insights, a swipeable rail
   var ns = insights(u, B);
   if (ns.length){
-    var is = sec("Worth knowing", L("Nothing to do, just good to know", "ไม่ต้องทำอะไร แค่น่ารู้ไว้")); NI($(".mb-kick", is));
+    var is = sec(L("A few things worth knowing.", "มีเรื่องน่ารู้มาฝาก"), L("Nothing to do, just good to know", "ไม่ต้องทำอะไร แค่น่ารู้ไว้")); NI($(".mb-sh", is)); is.classList.add("lv-know");
     var rail = el("div", "mb-rail"); rail.tabIndex = 0; rail.setAttribute("role", "group"); rail.setAttribute("aria-label", L("Worth knowing", "เรื่องน่ารู้"));
     ns.forEach(function(x, i){
       var c = NI(el("article", "mb-ins v2 t" + (i % 3)));
@@ -169,7 +169,7 @@ function renderBrief(){
   /* results, not activity: what moved since the last brief, in baht and dates, grouped the way an owner asks about it.
      Every line comes from the books as they stand; a line with nothing behind it is not shown. */
   var lastB = (u.briefs || [])[0], yest = addDays(today(), -1), since = lastB && lastB.day < today() && lastB.day >= addDays(today(), -7) ? lastB.day : yest;
-  var rs = sec("What I took care of", NIS(since === yest ? L("Since yesterday", "ตั้งแต่เมื่อวาน") : L("Since " + nice(since), "ตั้งแต่วันที่ " + dTH(since))));
+  var rs = sec(L("Meanwhile, I took care of these.", "ระหว่างนี้จัดการเรื่องเหล่านี้ให้แล้วค่ะ"), NIS(since === yest ? L("Since yesterday", "ตั้งแต่เมื่อวาน") : L("Since " + nice(since), "ตั้งแต่วันที่ " + dTH(since)))); NI($(".mb-sh", rs)); rs.classList.add("lv-care");
   function cnt(n, one, many){ return n + " " + (n === 1 ? one : many); }
   var G = { money: [], dead: [], books: [], eye: [] };
   function nbd(x){ return String(x).replace(/ /g, "\u00a0"); }
@@ -187,13 +187,13 @@ function renderBrief(){
     row("dead", "i-check", [TP.name + " taxes " + (tOk ? "approved" : "prepared and checked"), "ภาษีเดือน" + tT + (tOk ? " อนุมัติแล้ว" : " เตรียมและตรวจแล้ว")],
       [cnt(TP.forms.length, "form", "forms") + ", " + baht(TP.total) + " · first one due " + nbd(nice(TP.due)), TP.forms.length + " แบบ รวม " + baht(TP.total) + " · ครบกำหนดแรก " + nbd(dTH(TP.due))], openTax); }
   if ((u.team || []).length && !u.done["pay:" + payKey()] && payDay() >= today()){ var PR = payRun(u), nP = u.team.length;
-    row("dead", "i-check", [mName + " payroll worked out", "คำนวณเงินเดือน" + mT + "แล้ว"], [baht(PR.net) + " for " + cnt(nP, "person", "people") + " · pay day " + nbd(nice(payDay())), baht(PR.net) + " สำหรับ " + nP + " คน · จ่ายวันที่ " + nbd(dTH(payDay()))], function(){ go("team"); }); }
+    row("dead", "i-check", [mName + " payroll worked out", "คำนวณเงินเดือน" + mT + "แล้ว"], [baht(PR.net) + " for " + cnt(nP, "person", "people") + " · pay day " + nbd(nice(payDay())), baht(PR.net) + " สำหรับ " + nP + " คน · จ่ายวันที่ " + nbd(dTH(payDay()))], function(){ goSpot("team", ".hrpay"); }); }
   if (p && u.done["rev:" + p.key]) row("books", "i-check", [p.name + " books closed and signed off", "ปิดบัญชีเดือน" + (th ? mth(p.name) : p.name) + "และรับรองแล้ว"], null, openSheet);
-  row("books", "i-check", ["Books are up to date", "บัญชีเป็นปัจจุบัน"], ["Every bank line through " + nbd(nice(B.asOf)) + " is sorted", "จัดหมวดรายการครบถึงวันที่ " + dTH(B.asOf)], function(){ go("money"); });
+  row("books", "i-check", ["Books are up to date", "บัญชีเป็นปัจจุบัน"], ["Every bank line through " + nbd(nice(B.asOf)) + " is sorted", "จัดหมวดรายการครบถึงวันที่ " + dTH(B.asOf)], function(){ goSpot("money", ".plB", true); });
   invs.filter(function(v){ return !v.paid && v.reminded && diffDays(today(), v.reminded) <= 7; }).forEach(function(v){ var dn = diffDays(today(), v.reminded);
     row("eye", "i-eye", ["Waiting on " + v.to + " to pay " + baht(invTotal(v)), "รอ " + v.to + " จ่าย " + baht(invTotal(v))], ["Reminded " + (dn <= 0 ? "today" : dn === 1 ? "yesterday" : dn + " days ago"), "เตือนไปแล้ว" + (dn <= 0 ? "วันนี้" : dn === 1 ? "เมื่อวาน" : "เมื่อ " + dn + " วันก่อน")], function(){ openInvoice(v); }); });
   var owed = invs.filter(function(v){ return !v.paid && v.due >= today(); }), oS = owed.reduce(function(m, v){ return m + invTotal(v); }, 0);
-  if (owed.length) row("eye", "i-eye", ["Customers owe you " + baht(Math.round(oS)), "ลูกค้าค้างจ่าย " + baht(Math.round(oS))], ["On " + cnt(owed.length, "invoice", "invoices") + ", none due yet", "จากใบแจ้งหนี้ " + owed.length + " ใบ ยังไม่ถึงกำหนด"], function(){ go("money"); });
+  if (owed.length) row("eye", "i-eye", ["Customers owe you " + baht(Math.round(oS)), "ลูกค้าค้างจ่าย " + baht(Math.round(oS))], ["On " + cnt(owed.length, "invoice", "invoices") + ", none due yet", "จากใบแจ้งหนี้ " + owed.length + " ใบ ยังไม่ถึงกำหนด"], function(){ goSpot("money", "#b-money .two > .listB"); });
   var rp = el("div", "mb-rcpt res"), quiet = !G.money.length && !G.dead.length && !G.eye.length && G.books.length === 1;
   [["money", L("Money", "เงิน")], ["dead", L("Deadlines", "กำหนดส่ง")], ["books", L("Books", "บัญชี")], ["eye", L("Keeping an eye on", "คอยดูให้อยู่"), L("Nothing for you to do", "ไม่ต้องทำอะไร")]].forEach(function(g){
     var rows = G[g[0]]; if (!rows.length) return;
@@ -226,15 +226,116 @@ function renderBrief(){
     : F.d != null && F.d > 10 && K > 0 && seed % 2 ? ["A strong month so far. Keep it going, {n}.", "เดือนนี้ไปได้สวย ไปต่อเลยค่ะ คุณ {n}"]
     : pick(BYE, 3);
   end.appendChild(NI(el("p", "mb-sign", L(bye[0], bye[1]).replace("{n}", nm))));
-  end.appendChild(el("p", "mb-by", "ThuraGirl, your bookkeeper. Ask me anything below."));
-  /* the one way to put it away: back to Home, where it folds into the strip */
-  var gi = btn("pill mb-done", L("Got it", "รับทราบ"), function(){ go(""); }, "i-check"); gi.setAttribute("data-noi18n", ""); end.appendChild(gi);
+  /* the one way to put it away: wrap it up. The brief folds away and the page becomes the "done" note with the past days */
+  var wb = btn("pill mb-done", L("Wrap up", "ปิดสรุปวันนี้"), function(){
+    var fin = function(){ var b = briefDay(u); b.wrap = { ph: ph, at: Date.now() }; save(); mbAgain = false; mbFx = true; renderBrief(); window.scrollTo(0, 0); };
+    if (calm) fin(); else { wrap.classList.add("lv-out"); setTimeout(fin, 430); }
+  }, "i-check"); wb.setAttribute("data-noi18n", ""); end.appendChild(wb);
+  end.appendChild(NI(el("p", "mb-by", L("I'll file this one under Past briefs.", "จะเก็บฉบับนี้ไว้ในสรุปย้อนหลังให้ค่ะ"))));
   wrap.appendChild(end);
-  pastBriefs(u, B, wrap);
+  /* each part is numbered, so it reads as a run-through with an end, and eases in as it is scrolled to */
+  var parts = $$(".mb-sec", wrap); parts.forEach(function(x, i){ var n = NI(el("span", "lv-n num", (i + 1) + " / " + parts.length)), sh = $(".mb-sh", x); sh.insertBefore(n, sh.firstChild); x.classList.add("lv-s"); });
+  hero.insertAdjacentHTML("beforeend", '<span class="lv-cue" aria-hidden="true"><svg class="i"><use href="#i-chev"/></svg></span>');
+  
+  end.classList.add("lv-s");
   briefSave(u, { cash: B.cash, inc: F.rev, exp: F.exp, done: PG.done, total: PG.total, left: PG.left, items: PG.items || [] });
   var bd = briefDay(u); if (!bd.seen){ bd.seen = Date.now(); u.briefSeen = true; save(); }
   pg.appendChild(wrap);
+  mbReveal(wrap, again);
   setTimeout(function(){ mbBold(wrap); }, 140);
+}
+var mbAgain = false, mbFx = false;
+/* parts fade up as they come into view, the way the website does. Not on a redraw, and not when motion is turned down */
+var mbScroll = null;
+/* the brief is driven by the scroll, the way a product page is: each line and block comes in as it is scrolled to, and
+   moves with the finger, not on a timer. A line at the top shows how far through you are. Nothing of this runs on a
+   redraw or when motion is turned down: then everything is simply there */
+function mbReveal(wrap, again){
+  if (mbScroll){ window.removeEventListener("scroll", mbScroll); window.removeEventListener("resize", mbScroll); }
+  /* the line sits on the body so it can stay fixed to the top of the screen; it shows only while the brief is the page on screen */
+  var bar = $("#lv-bar"); if (!bar){ bar = el("div", "lv-bar"); bar.id = "lv-bar"; bar.setAttribute("aria-hidden", "true"); bar.appendChild(el("i")); document.body.appendChild(bar); window.addEventListener("hashchange", function(){ setTimeout(function(){ if (mbScroll) mbScroll(); else bar.classList.remove("on"); }, 60); }); }
+  var fill = bar.firstChild, endEl = $(".mb-end", wrap), live = !(again || calm), els = [], raf = 0;
+  if (live){
+    wrap.classList.add("rvl");
+    $$(".lv-open .mb-hl, .mb-sh h2, .mb-sign", wrap).forEach(function(h){ mbWords(h); h.classList.add("lv-w"); });
+    $$(".lv-s > *, .mb-act, .mw-ev, .mb-rl, .mb-ins, .mw-k, .mw-ln, .mw-tip, .mw-bar", wrap).forEach(function(x){
+      if (x.classList.contains("mb-sh")){ [].forEach.call(x.children, function(c){ if (!c.classList.contains("lv-w")) c.classList.add("lv-q"); els.push(c); }); return; }
+      if (x.classList.contains("lv-bar") || x.classList.contains("lv-cue")) return;
+      if (!x.classList.contains("lv-w")) x.classList.add("lv-q"); els.push(x);
+    });
+  }
+  function paint(){
+    raf = 0;
+    if (!wrap.isConnected){ window.removeEventListener("scroll", mbScroll); window.removeEventListener("resize", mbScroll); mbScroll = null; bar.classList.remove("on"); return; }
+    if (wrap.offsetParent === null || !endEl){ bar.classList.remove("on"); return; }
+    var vh = window.innerHeight, y = window.scrollY, total = endEl.getBoundingClientRect().bottom + y - vh, pr = total <= 0 ? 1 : Math.max(0, Math.min(1, y / total));
+    fill.style.transform = "scaleX(" + pr.toFixed(4) + ")"; wrap.classList.toggle("lv-moved", y > 40); bar.classList.toggle("on", y > 40);
+    if (!live) return;
+    var atEnd = y + vh >= document.documentElement.scrollHeight - 4;
+    els.forEach(function(x){
+      if (x._q === 1) return;
+      var w = x.classList.contains("lv-w"), shift = (1 - (x._q || 0)) * (w ? 0 : 36), top = x.getBoundingClientRect().top - shift;
+      var q = atEnd ? 1 : Math.max(0, Math.min(1, (vh * (w ? .94 : .97) - top) / (vh * (w ? .42 : .2))));
+      if (q < (x._q || 0)) return;            /* once in, it stays in: scrolling back up does not take things away */
+      if (q > .999) q = 1; x._q = q; x.style.setProperty("--q", q.toFixed(3));
+      if (q > .6 && !x._c && x.classList.contains("mw-k")){ x._c = 1; $$("b", x).forEach(mbCount); }
+    });
+  }
+  mbScroll = function(){ if (!raf) raf = requestAnimationFrame(paint); };
+  window.addEventListener("scroll", mbScroll, { passive: true }); window.addEventListener("resize", mbScroll, { passive: true }); paint();
+}
+/* each word of a spoken line gets its own place in the queue, so the sentence arrives the way it is said */
+function mbWords(h){
+  var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), list = [], n, i = 0;
+  while ((n = w.nextNode())) list.push(n);
+  list.forEach(function(t){
+    var f = document.createDocumentFragment();
+    t.nodeValue.split(/(\s+)/).forEach(function(part){ if (!part) return; if (/^\s+$/.test(part)){ f.appendChild(document.createTextNode(part)); return; } var sp = el("span", "hw", part); sp.style.setProperty("--i", i++); f.appendChild(sp); });
+    /* a full stop or comma that follows a highlighted figure stays on the figure's line */
+    var pv = t.previousSibling, fc = f.firstChild;
+    if (pv && pv.nodeType === 1 && fc && fc.nodeType === 1 && /^[.,!?:;…]+$/.test(fc.textContent)){ var nb = el("span", "nb"); t.parentNode.insertBefore(nb, pv); nb.appendChild(pv); nb.appendChild(fc); }
+    t.parentNode.replaceChild(f, t);
+  });
+  h.style.setProperty("--n", i);
+}
+/* a baht figure counts up to its value as it comes into view */
+function mbCount(b){
+  var m = /^(\D*)([\d,]+)(\D*)$/.exec(b.textContent); if (!m) return; var to = +m[2].replace(/,/g, ""); if (!(to > 0)) return;
+  var t0 = null, dur = 900, fin = b.textContent;
+  function step(ts){ if (t0 == null) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = k >= 1 ? fin : m[1] + Math.round(to * e).toLocaleString("en-US") + m[3]; if (k < 1) requestAnimationFrame(step); }
+  b.textContent = m[1] + "0" + m[3]; requestAnimationFrame(step);
+}
+/* today's brief, after it has been wrapped up: a short note from ThuraGirl, what is still open, and the past days */
+function briefDone(u, B, wrap, ph, nm, fx){
+  var live = briefLive(u) || {}, left = live.left || 0;
+  wrap.classList.add("lv-fin"); if (fx && !calm) wrap.classList.add("lv-finin");
+  var d = el("section", "lv-done"); d.setAttribute("data-noi18n", "");
+  d.innerHTML = '<span class="lv-av"><svg class="tg" width="76" height="80"><use href="#tg"/></svg><i><svg class="i"><use href="#i-check"/></svg></i></span>';
+  d.appendChild(el("h1", "lv-dh", ph === "morning" ? L("This morning's brief is done, " + nm + ".", "สรุปเช้านี้เรียบร้อยแล้วค่ะ คุณ " + nm)
+    : ph === "midday" ? L("You're up to date for today, " + nm + ".", "อัปเดตของวันนี้ครบแล้วค่ะ คุณ " + nm)
+    : L("Today is wrapped, " + nm + ".", "ปิดวันนี้เรียบร้อยแล้วค่ะ คุณ " + nm)));
+  d.appendChild(el("p", "lv-dp", (ph === "morning" ? L("Come back from midday to see how the day is going.", "กลับมาดูความคืบหน้าของวันได้ตั้งแต่เที่ยงนะคะ")
+    : ph === "midday" ? L("Your day wrap will be ready from 5 PM.", "สรุปท้ายวันจะพร้อมตั้งแต่ 5 โมงเย็นนะคะ")
+    : L("Your next Morning Brief will be waiting tomorrow.", "สรุปยามเช้าฉบับถัดไปจะรออยู่พรุ่งนี้เช้านะคะ")) + " " + L("Until then, I'm keeping the books.", "ระหว่างนี้ธุระเกิร์ลดูแลบัญชีให้เอง")));
+  if (left){ var st = el("p", "lv-dl"); st.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>'; st.appendChild(el("span", "", L(left === 1 ? "1 thing still needs your yes. It is waiting on Home." : left + " things still need your yes. They are waiting on Home.", "ยังมี " + left + " เรื่องรอคุณกดยืนยัน อยู่ที่หน้าหลักค่ะ"))); d.appendChild(st); }
+  var row = el("div", "lv-db");
+  row.appendChild(btn("pill " + (left ? "acc" : "soft") + " act", left ? L("Go to Home", "ไปหน้าหลัก") : L("Back to Home", "กลับหน้าหลัก"), function(){ go(""); }));
+  row.appendChild(btn("pill soft act", L("Read it again", "อ่านอีกครั้ง"), function(){ mbAgain = true; renderBrief(); window.scrollTo(0, 0); }));
+  d.appendChild(row); wrap.appendChild(d);
+  pastBriefs(u, B, wrap);
+}
+/* open a page at the exact card a brief line is about: scroll it into view under the top bar, open it if it is folded,
+   and light it up for a moment so the eye lands on it */
+function goSpot(path, sel, unfold){
+  go(path);
+  var tries = 0, run = function(){
+    var t = $(sel); if (!t || t.offsetParent === null){ if (++tries < 12) setTimeout(run, 60); return; }
+    if (unfold && !t.classList.contains("open")){ t.classList.add("open"); var hb = t.querySelector(":scope > .fold-h"); if (hb) hb.setAttribute("aria-expanded", "true"); }
+    t.style.scrollMarginTop = "calc(var(--topban, 0px) + 84px)";
+    t.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    t.classList.remove("spot"); void t.offsetWidth; t.classList.add("spot"); setTimeout(function(){ t.classList.remove("spot"); }, 2200);
+  };
+  setTimeout(run, 80);
 }
 var MB_RX = null;
 function mbBold(root){

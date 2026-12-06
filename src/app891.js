@@ -125,8 +125,13 @@ function flowCard(u, B, d, opt){
 /* the wrap, part one: how the latest day in the bank went */
 function wrapDay(u, B, wrap){
   var th = lang() === "th", d = B.asOf, t = today(), s = el("section", "mb-sec mw");
-  s.appendChild(secHead(d === t ? L("Today's money", "เงินของวันนี้") : d === addDays(t, -1) ? L("Yesterday's money", "เงินของเมื่อวาน") : L("Money on " + dLabel(d, false), "เงินของวันที่ " + dLabel(d, true)),
-    d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
+  var f = dayFlow(u, d), a0 = Math.round(Math.abs(f.net)), when = d === t ? L("Today", "วันนี้") : d === addDays(t, -1) ? L("Yesterday", "เมื่อวาน") : L("On " + dLabel(d, false), "วันที่ " + dLabel(d, true));
+  var say = !f.nin && !f.nout ? L(when === "Today" ? "No money has moved today." : when === "Yesterday" ? "No money moved yesterday." : "No money moved on " + dLabel(d, false) + ".", when + "ไม่มีเงินเข้าหรือออก")
+    : !a0 ? L(when + ", cash ended the day level.", when + "เงินสดสิ้นวันเท่าเดิม")
+    : f.net > 0 ? L(when + ", cash went up " + baht(a0) + ".", when + "เงินสดเพิ่มขึ้น " + baht(a0))
+    : L(when + ", cash went down " + baht(a0) + ".", when + "เงินสดลดลง " + baht(a0));
+  s.classList.add("lv-money");
+  s.appendChild(secHead(say, d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
   var c = el("div", "mw-card"); c.appendChild(flowCard(u, B, d, { usual: true })); s.appendChild(c); wrap.appendChild(s);
 }
 /* the look ahead: the money that moves over the next seven days. In the evening it opens with what tomorrow starts with */
@@ -135,13 +140,17 @@ function wrapTomorrow(u, B, wrap, acts, top, eve){
   function inTop(k){ return top.some(function(x){ return x.k === k; }); }
   (u.bills || []).forEach(function(v){ if (!v.paid && v.due > t && v.due <= end && !inTop("bill:" + v.id)) ev.push({ d: v.due, t: L("Pay " + v.to, "จ่าย " + T_(v.to)), a: v.amount, dir: "out", fn: function(){ openBill(v); } }); });
   (u.invoices || []).forEach(function(v){ if (!v.paid && v.due > t && v.due <= end) ev.push({ d: v.due, t: L(v.to + " is due to pay you", "ครบกำหนดที่ " + v.to + " ต้องจ่าย"), a: invTotal(v), dir: "in", fn: function(){ openInvoice(v); } }); });
-  if ((u.team || []).length && !u.done["pay:" + payKey()]){ var pd = payDay(), nP = u.team.length; if (pd > t && pd <= end) ev.push({ d: pd, t: L("Payroll for " + nP + (nP === 1 ? " person" : " people"), "จ่ายเงินเดือน " + nP + " คน"), a: payRun(u).net, dir: "out", fn: function(){ go("team"); } }); }
+  if ((u.team || []).length && !u.done["pay:" + payKey()]){ var pd = payDay(), nP = u.team.length; if (pd > t && pd <= end) ev.push({ d: pd, t: L("Payroll for " + nP + (nP === 1 ? " person" : " people"), "จ่ายเงินเดือน " + nP + " คน"), a: payRun(u).net, dir: "out", fn: function(){ goSpot("team", ".hrpay"); } }); }
   var T = taxPack(u, B); if (T) T.forms.forEach(function(f){ if (f[3] > t && f[3] <= end && f[2] > 0) ev.push({ d: f[3], t: L(f[0] + " to the Revenue Department", "นำส่ง" + T_(f[0])), a: f[2], dir: "out", fn: openTax }); });
   ev.sort(function(a, z){ return a.d < z.d ? -1 : a.d > z.d ? 1 : z.a - a.a; });
   if (!eve && !ev.length) return;
   var inn = ev.reduce(function(m, x){ return m + (x.dir === "in" ? x.a : 0); }, 0);
-  s.appendChild(eve ? secHead(L("Tomorrow", "พรุ่งนี้"), n ? L(n === 1 ? "Start with this one" : "Start with these " + n, "เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for you", "ไม่มีอะไรรออยู่"))
-    : secHead(L("The week ahead", "สัปดาห์นี้มีอะไรบ้าง"), L("Money due in and out over the next 7 days", "เงินเข้าและออกที่ครบกำหนดใน 7 วันข้างหน้า")));
+  s.appendChild(eve ? secHead(n ? L(n === 1 ? "Tomorrow starts with this one." : "Tomorrow starts with these " + n + ".", "พรุ่งนี้เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for tomorrow.", "พรุ่งนี้ไม่มีอะไรรออยู่"), n ? L(n === 1 ? "One tap and it is done" : "One tap each", n === 1 ? "แตะครั้งเดียวจบ" : "เรื่องละแตะเดียว") : L("Enjoy the evening", "พักผ่อนให้สบายนะคะ"))
+    : secHead((function(){ var o = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0);
+        return o && inn ? L(baht(o) + " goes out and " + baht(inn) + " comes in this week.", "สัปดาห์นี้มีเงินออก " + baht(o) + " และเงินเข้า " + baht(inn))
+          : o ? L(baht(o) + " goes out this week.", "สัปดาห์นี้มีเงินออก " + baht(o)) : L(baht(inn) + " comes in this week.", "สัปดาห์นี้มีเงินเข้า " + baht(inn)); })(),
+      L("What is due over the next 7 days", "รายการที่ครบกำหนดใน 7 วันข้างหน้า")));
+  s.classList.add("lv-week"); if (!eve) s.classList.add("lv-said");
   if (acts) s.appendChild(acts);
   if (ev.length){
     var c = el("div", "mw-card"), h = el("div", "mw-ch"), out = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0); h.setAttribute("data-noi18n", "");
@@ -166,7 +175,7 @@ function pastBriefs(u, B, wrap){
   for (i = 7; i >= 1; i--){ var d0 = addDays(t, -i); if (d0 >= B.first || saved[d0]) days.push(d0); }
   if (!days.length) return;
   var sec = el("section", "mb-sec mb-past"); sec.setAttribute("data-noi18n", "");
-  sec.appendChild(secHead(L("Past briefs", "สรุปย้อนหลัง"), L("Cash up or down each day. Tap a day to open", "เงินสดเพิ่มหรือลดในแต่ละวัน แตะวันที่เพื่อเปิดดู")));
+  sec.appendChild(secHead(L("Past briefs", "สรุปย้อนหลัง"), L("The last 7 days. Tap a day to open it", "7 วันที่ผ่านมา แตะวันที่เพื่อเปิดดู")));
   var dates = el("div", "mb-pdates"), panel = el("div", "mb-pday"); dates.setAttribute("role", "group"); dates.setAttribute("aria-label", L("Past briefs", "สรุปย้อนหลัง")); dates.style.setProperty("--n", days.length);
   /* nothing is open to begin with: the row itself is the summary. Tapping a day opens it, tapping it again closes it */
   var open = -1; panel.hidden = true;
@@ -185,13 +194,11 @@ function pastBriefs(u, B, wrap){
     }
   }
   days.forEach(function(d0, ix){
-    var d = day(d0), bt = el("button", "mb-pd"), f = dayFlow(u, d0), has = f.nin || f.nout, a = Math.abs(f.net); bt.type = "button";
-    /* under each date, what the day left: money in minus money out, short enough to read in a row of seven */
-    var sh = a >= 1e6 ? (a / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : a >= 1e5 ? Math.round(a / 1e3) + "K" : a >= 1e3 ? (a / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(Math.round(a));
+    /* the archive is a plain row of days: weekday and date, nothing to decode. The day's money is inside, one tap away */
+    var d = day(d0), bt = el("button", "mb-pd"); bt.type = "button";
     bt.appendChild(el("small", "", th ? wdName(d, true) : wdName(d, false).toUpperCase()));
     bt.appendChild(el("b", "num", String(d.getDate())));
-    bt.appendChild(el("span", "num mb-pn" + (!has ? " no" : f.net >= 0 ? " up" : ""), !has ? "–" : (f.net >= 0 ? "+" : "−") + sh));
-    bt.setAttribute("aria-label", dLabel(d0, th, true) + ", " + (!has ? L("no money moved", "ไม่มีเงินเข้าออก") : f.net >= 0 ? L("cash up " + baht(a), "เงินสดเพิ่มขึ้น " + baht(a)) : L("cash down " + baht(a), "เงินสดลดลง " + baht(a)))); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
+    bt.setAttribute("aria-label", dLabel(d0, th, true)); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
   });
   sec.appendChild(dates); sec.appendChild(panel);
   wrap.appendChild(sec);
