@@ -2664,5 +2664,20 @@ html.night .lv-dl .i{color:#8ED9D0}
 @media (prefers-reduced-motion:reduce){ .mb.lv-finin .lv-done > *,.mb.lv-finin .mb-past,.mb.lv-finin .lv-av i,.spot,.mb.lv.rvl .lv-cue{animation:none} .mb.lv.lv-out{transition:none} }
 @media print{ .mb.lv.rvl .lv-q,.mb.lv.rvl .lv-w .hw{opacity:1!important;translate:none!important;filter:none!important;scale:none!important} .lv-bar,.lv-cue{display:none} }
 .mb.lv .nb{white-space:nowrap}
+/* ── one part hands over to the next: a thread draws down from the end of a part to the number of the next one, so the space between reads as a path, not a gap ── */
+.mb.lv{gap:18px}
+.lv-link{order:0;display:block;width:2px;height:64px;border-radius:2px;margin:6px 0 4px;justify-self:center;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--m-accent) 70%,transparent))}
+.mb.lv.rvl .lv-link.lv-q{opacity:1;translate:none;transform-origin:top;scale:1 var(--q,0);transition:scale .28s ease-out}
+.mb.lv .lv-n{margin:0 0 6px;background:var(--m-surface);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--m-accent) 55%,transparent);padding:7px 11px}
+.mb.lv.rvl .lv-n.lv-q{translate:none;scale:calc(.6 + .4 * var(--q,0))}
+.lv-open{padding-bottom:0}
+.lv-cue{margin-bottom:-6px}
+.mb.lv .mb-sec{padding-bottom:10px}
+.mb.lv .mb-end{padding-top:0}
+.mb.lv .mb-end .tg{margin-top:4px}
+@media (max-width:600px){ .mb.lv{gap:16px} }
+@media (min-width:601px){ .mb.lv{gap:22px} .lv-link{height:84px} }
+@media screen and (min-width:1024px){ .mb.lv{gap:26px} .lv-link{height:104px;margin:8px 0 6px} }
+@media print{ .lv-link{display:none} }
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}

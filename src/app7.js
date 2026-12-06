@@ -234,7 +234,8 @@ function renderBrief(){
   end.appendChild(NI(el("p", "mb-by", L("I'll file this one under Past briefs.", "จะเก็บฉบับนี้ไว้ในสรุปย้อนหลังให้ค่ะ"))));
   wrap.appendChild(end);
   /* each part is numbered, so it reads as a run-through with an end, and eases in as it is scrolled to */
-  var parts = $$(".mb-sec", wrap); parts.forEach(function(x, i){ var n = NI(el("span", "lv-n num", (i + 1) + " / " + parts.length)), sh = $(".mb-sh", x); sh.insertBefore(n, sh.firstChild); x.classList.add("lv-s"); });
+  var parts = $$(".mb-sec", wrap); parts.forEach(function(x, i){ var n = NI(el("span", "lv-n num", (i + 1) + " / " + parts.length)), sh = $(".mb-sh", x); sh.insertBefore(n, sh.firstChild); sh.insertBefore(lvLink(), n); x.classList.add("lv-s"); });
+  end.insertBefore(lvLink(), end.firstChild);
   hero.insertAdjacentHTML("beforeend", '<span class="lv-cue" aria-hidden="true"><svg class="i"><use href="#i-chev"/></svg></span>');
   
   end.classList.add("lv-s");
@@ -245,6 +246,8 @@ function renderBrief(){
   setTimeout(function(){ mbBold(wrap); }, 140);
 }
 var mbAgain = false, mbFx = false;
+/* the thread that joins one part of the brief to the next: it draws downward as you scroll and lands on the next part's number */
+function lvLink(){ var l = el("i", "lv-link"); l.setAttribute("aria-hidden", "true"); return l; }
 /* parts fade up as they come into view, the way the website does. Not on a redraw, and not when motion is turned down */
 var mbScroll = null;
 /* the brief is driven by the scroll, the way a product page is: each line and block comes in as it is scrolled to, and
