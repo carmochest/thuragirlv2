@@ -61,18 +61,23 @@ function teamFold(){
   if (sc && !$(".hr-staffmore", sc)){
     var rows = $$(".ob-row.tm", sc), wp = L("Work permit", "ใบอนุญาตทำงาน");
     var need = rows.filter(function(r){ return $$(".hrtag", r).some(function(t){ return t.classList.contains("warn") || t.textContent !== wp; }); });
+    /* five people show to begin with: those who still need something first, then the rest in list order. With five or
+       fewer there is nothing to fold, so there is no button */
     if (rows.length > 5){
-      var few = !hrStaffAll, show = need.length ? need : rows.slice(0, 3);
+      var few = !hrStaffAll, rest = rows.filter(function(r){ return need.indexOf(r) < 0; }), show = need.concat(rest).slice(0, 5);
       var spaint = function(){ rows.forEach(function(r){ r.hidden = !hrStaffAll && show.indexOf(r) < 0; }); };
       spaint();
-      var box = r0.parentNode, note = el("p", "st-p hr-staffnote", need.length
+      var box = r0.parentNode, note = el("p", "st-p hr-staffnote", need.length === rows.length
+        ? L("All " + rows.length + " people still need something from you.", "ทั้ง " + rows.length + " คนยังขาดข้อมูลบางอย่าง")
+        : need.length
         ? L(need.length + (need.length === 1 ? " person still needs" : " people still need") + " something from you. The other " + (rows.length - need.length) + " are all set.", "มี " + need.length + " คนที่ยังขาดข้อมูล อีก " + (rows.length - need.length) + " คนเรียบร้อยแล้ว")
         : L("Everyone is all set.", "ทุกคนเรียบร้อยแล้ว")); note.setAttribute("data-noi18n", "");
       box.parentNode.insertBefore(note, box);
-      var mo = el("button", "alt hr-more hr-staffmore", few ? L("See all " + rows.length + " people", "ดูทั้งหมด " + rows.length + " คน") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", "");
+      var lab = function(){ return hrStaffAll ? L("Show fewer", "แสดงน้อยลง") : L("See all " + rows.length + " people", "ดูทั้งหมด " + rows.length + " คน"); };
+      var mo = el("button", "alt hr-more hr-staffmore", lab()); mo.type = "button"; mo.setAttribute("data-noi18n", "");
       /* opens and closes in place: the page is not redrawn, so it does not move */
       mo.setAttribute("aria-expanded", String(!few));
-      mo.addEventListener("click", function(){ var y = mo.getBoundingClientRect().top; hrStaffAll = !hrStaffAll; spaint(); mo.textContent = hrStaffAll ? L("Show fewer", "แสดงน้อยลง") : L("See all " + rows.length + " people", "ดูทั้งหมด " + rows.length + " คน"); mo.setAttribute("aria-expanded", String(hrStaffAll)); if (!hrStaffAll) window.scrollBy(0, mo.getBoundingClientRect().top - y); }); box.parentNode.insertBefore(mo, box.nextSibling);
+      mo.addEventListener("click", function(){ var y = mo.getBoundingClientRect().top; hrStaffAll = !hrStaffAll; spaint(); mo.textContent = lab(); mo.setAttribute("aria-expanded", String(hrStaffAll)); if (!hrStaffAll) window.scrollBy(0, mo.getBoundingClientRect().top - y); }); box.parentNode.insertBefore(mo, box.nextSibling);
     }
   }
   $$(".setc", root).forEach(function(c){
