@@ -125,8 +125,13 @@ function flowCard(u, B, d, opt){
 /* the wrap, part one: how the latest day in the bank went */
 function wrapDay(u, B, wrap){
   var th = lang() === "th", d = B.asOf, t = today(), s = el("section", "mb-sec mw");
-  s.appendChild(secHead(d === t ? L("Today's money", "เงินของวันนี้") : d === addDays(t, -1) ? L("Yesterday's money", "เงินของเมื่อวาน") : L("Money on " + dLabel(d, false), "เงินของวันที่ " + dLabel(d, true)),
-    d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
+  var f = dayFlow(u, d), a0 = Math.round(Math.abs(f.net)), when = d === t ? L("Today", "วันนี้") : d === addDays(t, -1) ? L("Yesterday", "เมื่อวาน") : L("On " + dLabel(d, false), "วันที่ " + dLabel(d, true));
+  var say = !f.nin && !f.nout ? L(when === "Today" ? "No money has moved today." : when === "Yesterday" ? "No money moved yesterday." : "No money moved on " + dLabel(d, false) + ".", when + "ไม่มีเงินเข้าหรือออก")
+    : !a0 ? L(when + ", cash ended the day level.", when + "เงินสดสิ้นวันเท่าเดิม")
+    : f.net > 0 ? L(when + ", cash went up " + baht(a0) + ".", when + "เงินสดเพิ่มขึ้น " + baht(a0))
+    : L(when + ", cash went down " + baht(a0) + ".", when + "เงินสดลดลง " + baht(a0));
+  s.classList.add("lv-money");
+  s.appendChild(secHead(say, d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
   var c = el("div", "mw-card"); c.appendChild(flowCard(u, B, d, { usual: true })); s.appendChild(c); wrap.appendChild(s);
 }
 /* the look ahead: the money that moves over the next seven days. In the evening it opens with what tomorrow starts with */
@@ -140,8 +145,12 @@ function wrapTomorrow(u, B, wrap, acts, top, eve){
   ev.sort(function(a, z){ return a.d < z.d ? -1 : a.d > z.d ? 1 : z.a - a.a; });
   if (!eve && !ev.length) return;
   var inn = ev.reduce(function(m, x){ return m + (x.dir === "in" ? x.a : 0); }, 0);
-  s.appendChild(eve ? secHead(L("Tomorrow", "พรุ่งนี้"), n ? L(n === 1 ? "Start with this one" : "Start with these " + n, "เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for you", "ไม่มีอะไรรออยู่"))
-    : secHead(L("The week ahead", "สัปดาห์นี้มีอะไรบ้าง"), L("Money due in and out over the next 7 days", "เงินเข้าและออกที่ครบกำหนดใน 7 วันข้างหน้า")));
+  s.appendChild(eve ? secHead(n ? L(n === 1 ? "Tomorrow starts with this one." : "Tomorrow starts with these " + n + ".", "พรุ่งนี้เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for tomorrow.", "พรุ่งนี้ไม่มีอะไรรออยู่"), n ? L(n === 1 ? "One tap and it is done" : "One tap each", n === 1 ? "แตะครั้งเดียวจบ" : "เรื่องละแตะเดียว") : L("Enjoy the evening", "พักผ่อนให้สบายนะคะ"))
+    : secHead((function(){ var o = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0);
+        return o && inn ? L(baht(o) + " goes out and " + baht(inn) + " comes in this week.", "สัปดาห์นี้มีเงินออก " + baht(o) + " และเงินเข้า " + baht(inn))
+          : o ? L(baht(o) + " goes out this week.", "สัปดาห์นี้มีเงินออก " + baht(o)) : L(baht(inn) + " comes in this week.", "สัปดาห์นี้มีเงินเข้า " + baht(inn)); })(),
+      L("What is due over the next 7 days", "รายการที่ครบกำหนดใน 7 วันข้างหน้า")));
+  s.classList.add("lv-week"); if (!eve) s.classList.add("lv-said");
   if (acts) s.appendChild(acts);
   if (ev.length){
     var c = el("div", "mw-card"), h = el("div", "mw-ch"), out = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0); h.setAttribute("data-noi18n", "");

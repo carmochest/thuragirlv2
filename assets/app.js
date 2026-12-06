@@ -2405,12 +2405,9 @@ function renderBrief(){
 
   // ── hero
   var hero = el("header", "lv-open lv-s");
-  var tr = el("div", "mb-top"), dt = el("div", "mb-dt");
-  dt.appendChild(NI(el("small", "", th ? now.toLocaleDateString("th-TH", { weekday: "short" }) : now.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase())));
-  dt.appendChild(el("b", "num", String(now.getDate()))); tr.appendChild(dt);
-  var tt = el("div", "mb-tt"); tt.appendChild(NI(el("span", "mb-name", briefName(ph)))); tt.appendChild(NI(el("span", "mb-meta", (th ? mth(MONTH[now.getMonth()]) + " " + (now.getFullYear() + 543) : MONTH[now.getMonth()] + " " + now.getFullYear()) + L(" · 2 min read", " · อ่าน 2 นาที")))); tr.appendChild(tt);
-  tr.insertAdjacentHTML("beforeend", '<svg class="tg mb-logo" width="40" height="42"><use href="#tg"/></svg>');
-  hero.appendChild(tr);
+  hero.insertAdjacentHTML("beforeend", '<svg class="tg lv-tg" width="68" height="71" aria-hidden="true"><use href="#tg"/></svg>');
+  var wdl = now.toLocaleDateString(th ? "th-TH" : "en-GB", { weekday: "long" }), dl = th ? wdl + "ที่ " + now.getDate() + " " + mth(MONTH[now.getMonth()]) : wdl + " " + now.getDate() + " " + MONTH[now.getMonth()];
+  var pill = NI(el("p", "lv-pill")); pill.appendChild(el("b", "", briefName(ph))); pill.appendChild(el("span", "", dl)); hero.appendChild(pill);
   // one greeting and one sign-off per day, picked from a pool, so it isn't the same line every morning
   var seed = 0, dk = iso(now); for (var si = 0; si < dk.length; si++) seed = (seed * 31 + dk.charCodeAt(si)) >>> 0;
   function pick(a, o){ return a[(seed + (o || 0)) % a.length]; }
@@ -2487,7 +2484,7 @@ function renderBrief(){
   }
   wrap.appendChild(hero);
   /* the first thing after the headline is what needs a yes: its own part of the brief, and the only dark block on the page */
-  if (top.length && !eve){ var as = sec(L("Needs your yes", "รอคุณกดยืนยัน"), L(top.length === 1 ? "One tap and it is done" : "One tap each", top.length === 1 ? "แตะครั้งเดียวจบ" : "เรื่องละแตะเดียว")); NI($(".mb-sh", as)); as.appendChild(buildActs()); wrap.appendChild(as); }
+  if (top.length && !eve){ var as = sec(L(top.length === 1 ? "First, one thing needs your yes." : "First, " + top.length + " things need your yes.", "เริ่มจาก " + top.length + " เรื่องที่รอคุณกดยืนยัน"), L(top.length === 1 ? "One tap and it is done" : "One tap each", top.length === 1 ? "แตะครั้งเดียวจบ" : "เรื่องละแตะเดียว")); NI($(".mb-sh", as)); as.classList.add("lv-yes"); as.appendChild(buildActs()); wrap.appendChild(as); }
   /* every brief looks back, then ahead: how the latest day in the bank went, then what is due. In the evening the look ahead
      opens with what tomorrow starts with. Home keeps the totals and the full list */
   wrapDay(u, B, wrap); wrapTomorrow(u, B, wrap, eve && top.length ? buildActs() : null, top, eve);
@@ -2495,7 +2492,7 @@ function renderBrief(){
   // ── insights, a swipeable rail
   var ns = insights(u, B);
   if (ns.length){
-    var is = sec("Worth knowing", L("Nothing to do, just good to know", "ไม่ต้องทำอะไร แค่น่ารู้ไว้")); NI($(".mb-kick", is));
+    var is = sec(L("A few things worth knowing.", "มีเรื่องน่ารู้มาฝาก"), L("Nothing to do, just good to know", "ไม่ต้องทำอะไร แค่น่ารู้ไว้")); NI($(".mb-sh", is)); is.classList.add("lv-know");
     var rail = el("div", "mb-rail"); rail.tabIndex = 0; rail.setAttribute("role", "group"); rail.setAttribute("aria-label", L("Worth knowing", "เรื่องน่ารู้"));
     ns.forEach(function(x, i){
       var c = NI(el("article", "mb-ins v2 t" + (i % 3)));
@@ -2510,7 +2507,7 @@ function renderBrief(){
   /* results, not activity: what moved since the last brief, in baht and dates, grouped the way an owner asks about it.
      Every line comes from the books as they stand; a line with nothing behind it is not shown. */
   var lastB = (u.briefs || [])[0], yest = addDays(today(), -1), since = lastB && lastB.day < today() && lastB.day >= addDays(today(), -7) ? lastB.day : yest;
-  var rs = sec("What I took care of", NIS(since === yest ? L("Since yesterday", "ตั้งแต่เมื่อวาน") : L("Since " + nice(since), "ตั้งแต่วันที่ " + dTH(since))));
+  var rs = sec(L("Meanwhile, I took care of these.", "ระหว่างนี้จัดการเรื่องเหล่านี้ให้แล้วค่ะ"), NIS(since === yest ? L("Since yesterday", "ตั้งแต่เมื่อวาน") : L("Since " + nice(since), "ตั้งแต่วันที่ " + dTH(since)))); NI($(".mb-sh", rs)); rs.classList.add("lv-care");
   function cnt(n, one, many){ return n + " " + (n === 1 ? one : many); }
   var G = { money: [], dead: [], books: [], eye: [] };
   function nbd(x){ return String(x).replace(/ /g, "\u00a0"); }
@@ -2576,6 +2573,8 @@ function renderBrief(){
   wrap.appendChild(end);
   /* each part is numbered, so it reads as a run-through with an end, and eases in as it is scrolled to */
   var parts = $$(".mb-sec", wrap); parts.forEach(function(x, i){ var n = NI(el("span", "lv-n num", (i + 1) + " / " + parts.length)), sh = $(".mb-sh", x); sh.insertBefore(n, sh.firstChild); x.classList.add("lv-s"); });
+  hero.insertAdjacentHTML("beforeend", '<span class="lv-cue" aria-hidden="true"><svg class="i"><use href="#i-chev"/></svg></span>');
+  
   end.classList.add("lv-s");
   briefSave(u, { cash: B.cash, inc: F.rev, exp: F.exp, done: PG.done, total: PG.total, left: PG.left, items: PG.items || [] });
   var bd = briefDay(u); if (!bd.seen){ bd.seen = Date.now(); u.briefSeen = true; save(); }
@@ -2585,11 +2584,64 @@ function renderBrief(){
 }
 var mbAgain = false, mbFx = false;
 /* parts fade up as they come into view, the way the website does. Not on a redraw, and not when motion is turned down */
+var mbScroll = null;
+/* the brief is driven by the scroll, the way a product page is: each line and block comes in as it is scrolled to, and
+   moves with the finger, not on a timer. A line at the top shows how far through you are. Nothing of this runs on a
+   redraw or when motion is turned down: then everything is simply there */
 function mbReveal(wrap, again){
-  if (again || calm || !("IntersectionObserver" in window)) return;
-  wrap.classList.add("rvl");
-  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("on"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px", threshold: .05 });
-  $$(".lv-s", wrap).forEach(function(x){ io.observe(x); });
+  if (mbScroll){ window.removeEventListener("scroll", mbScroll); window.removeEventListener("resize", mbScroll); }
+  /* the line sits on the body so it can stay fixed to the top of the screen; it shows only while the brief is the page on screen */
+  var bar = $("#lv-bar"); if (!bar){ bar = el("div", "lv-bar"); bar.id = "lv-bar"; bar.setAttribute("aria-hidden", "true"); bar.appendChild(el("i")); document.body.appendChild(bar); window.addEventListener("hashchange", function(){ setTimeout(function(){ if (mbScroll) mbScroll(); else bar.classList.remove("on"); }, 60); }); }
+  var fill = bar.firstChild, endEl = $(".mb-end", wrap), live = !(again || calm), els = [], raf = 0;
+  if (live){
+    wrap.classList.add("rvl");
+    $$(".lv-open .mb-hl, .mb-sh h2, .mb-sign", wrap).forEach(function(h){ mbWords(h); h.classList.add("lv-w"); });
+    $$(".lv-s > *, .mb-act, .mw-ev, .mb-rl, .mb-ins, .mw-k, .mw-ln, .mw-tip, .mw-bar", wrap).forEach(function(x){
+      if (x.classList.contains("mb-sh")){ [].forEach.call(x.children, function(c){ if (!c.classList.contains("lv-w")) c.classList.add("lv-q"); els.push(c); }); return; }
+      if (x.classList.contains("lv-bar") || x.classList.contains("lv-cue")) return;
+      if (!x.classList.contains("lv-w")) x.classList.add("lv-q"); els.push(x);
+    });
+  }
+  function paint(){
+    raf = 0;
+    if (!wrap.isConnected){ window.removeEventListener("scroll", mbScroll); window.removeEventListener("resize", mbScroll); mbScroll = null; bar.classList.remove("on"); return; }
+    if (wrap.offsetParent === null || !endEl){ bar.classList.remove("on"); return; }
+    var vh = window.innerHeight, y = window.scrollY, total = endEl.getBoundingClientRect().bottom + y - vh, pr = total <= 0 ? 1 : Math.max(0, Math.min(1, y / total));
+    fill.style.transform = "scaleX(" + pr.toFixed(4) + ")"; wrap.classList.toggle("lv-moved", y > 40); bar.classList.toggle("on", y > 40);
+    if (!live) return;
+    var atEnd = y + vh >= document.documentElement.scrollHeight - 4;
+    els.forEach(function(x){
+      if (x._q === 1) return;
+      var w = x.classList.contains("lv-w"), shift = (1 - (x._q || 0)) * (w ? 0 : 36), top = x.getBoundingClientRect().top - shift;
+      var q = atEnd ? 1 : Math.max(0, Math.min(1, (vh * (w ? .94 : .97) - top) / (vh * (w ? .42 : .2))));
+      if (q < (x._q || 0)) return;            /* once in, it stays in: scrolling back up does not take things away */
+      if (q > .999) q = 1; x._q = q; x.style.setProperty("--q", q.toFixed(3));
+      if (q > .6 && !x._c && x.classList.contains("mw-k")){ x._c = 1; $$("b", x).forEach(mbCount); }
+    });
+  }
+  mbScroll = function(){ if (!raf) raf = requestAnimationFrame(paint); };
+  window.addEventListener("scroll", mbScroll, { passive: true }); window.addEventListener("resize", mbScroll, { passive: true }); paint();
+}
+/* each word of a spoken line gets its own place in the queue, so the sentence arrives the way it is said */
+function mbWords(h){
+  var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), list = [], n, i = 0;
+  while ((n = w.nextNode())) list.push(n);
+  list.forEach(function(t){
+    var f = document.createDocumentFragment();
+    t.nodeValue.split(/(\s+)/).forEach(function(part){ if (!part) return; if (/^\s+$/.test(part)){ f.appendChild(document.createTextNode(part)); return; } var sp = el("span", "hw", part); sp.style.setProperty("--i", i++); f.appendChild(sp); });
+    /* a full stop or comma that follows a highlighted figure stays on the figure's line */
+    var pv = t.previousSibling, fc = f.firstChild;
+    if (pv && pv.nodeType === 1 && fc && fc.nodeType === 1 && /^[.,!?:;…]+$/.test(fc.textContent)){ var nb = el("span", "nb"); t.parentNode.insertBefore(nb, pv); nb.appendChild(pv); nb.appendChild(fc); }
+    t.parentNode.replaceChild(f, t);
+  });
+  h.style.setProperty("--n", i);
+}
+/* a baht figure counts up to its value as it comes into view */
+function mbCount(b){
+  var m = /^(\D*)([\d,]+)(\D*)$/.exec(b.textContent); if (!m) return; var to = +m[2].replace(/,/g, ""); if (!(to > 0)) return;
+  var t0 = null, dur = 900, fin = b.textContent;
+  function step(ts){ if (t0 == null) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = k >= 1 ? fin : m[1] + Math.round(to * e).toLocaleString("en-US") + m[3]; if (k < 1) requestAnimationFrame(step); }
+  b.textContent = m[1] + "0" + m[3]; requestAnimationFrame(step);
 }
 /* today's brief, after it has been wrapped up: a short note from ThuraGirl, what is still open, and the past days */
 function briefDone(u, B, wrap, ph, nm, fx){
@@ -4253,8 +4305,13 @@ function flowCard(u, B, d, opt){
 /* the wrap, part one: how the latest day in the bank went */
 function wrapDay(u, B, wrap){
   var th = lang() === "th", d = B.asOf, t = today(), s = el("section", "mb-sec mw");
-  s.appendChild(secHead(d === t ? L("Today's money", "เงินของวันนี้") : d === addDays(t, -1) ? L("Yesterday's money", "เงินของเมื่อวาน") : L("Money on " + dLabel(d, false), "เงินของวันที่ " + dLabel(d, true)),
-    d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
+  var f = dayFlow(u, d), a0 = Math.round(Math.abs(f.net)), when = d === t ? L("Today", "วันนี้") : d === addDays(t, -1) ? L("Yesterday", "เมื่อวาน") : L("On " + dLabel(d, false), "วันที่ " + dLabel(d, true));
+  var say = !f.nin && !f.nout ? L(when === "Today" ? "No money has moved today." : when === "Yesterday" ? "No money moved yesterday." : "No money moved on " + dLabel(d, false) + ".", when + "ไม่มีเงินเข้าหรือออก")
+    : !a0 ? L(when + ", cash ended the day level.", when + "เงินสดสิ้นวันเท่าเดิม")
+    : f.net > 0 ? L(when + ", cash went up " + baht(a0) + ".", when + "เงินสดเพิ่มขึ้น " + baht(a0))
+    : L(when + ", cash went down " + baht(a0) + ".", when + "เงินสดลดลง " + baht(a0));
+  s.classList.add("lv-money");
+  s.appendChild(secHead(say, d === t ? L("From your bank, as of this evening", "จากบัญชีธนาคาร ณ เย็นนี้") : L(dLabel(d, false, true) + ", the latest day in your bank statement", dLabel(d, true, true) + " วันล่าสุดในรายการเดินบัญชี")));
   var c = el("div", "mw-card"); c.appendChild(flowCard(u, B, d, { usual: true })); s.appendChild(c); wrap.appendChild(s);
 }
 /* the look ahead: the money that moves over the next seven days. In the evening it opens with what tomorrow starts with */
@@ -4268,8 +4325,12 @@ function wrapTomorrow(u, B, wrap, acts, top, eve){
   ev.sort(function(a, z){ return a.d < z.d ? -1 : a.d > z.d ? 1 : z.a - a.a; });
   if (!eve && !ev.length) return;
   var inn = ev.reduce(function(m, x){ return m + (x.dir === "in" ? x.a : 0); }, 0);
-  s.appendChild(eve ? secHead(L("Tomorrow", "พรุ่งนี้"), n ? L(n === 1 ? "Start with this one" : "Start with these " + n, "เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for you", "ไม่มีอะไรรออยู่"))
-    : secHead(L("The week ahead", "สัปดาห์นี้มีอะไรบ้าง"), L("Money due in and out over the next 7 days", "เงินเข้าและออกที่ครบกำหนดใน 7 วันข้างหน้า")));
+  s.appendChild(eve ? secHead(n ? L(n === 1 ? "Tomorrow starts with this one." : "Tomorrow starts with these " + n + ".", "พรุ่งนี้เริ่มจาก " + n + " เรื่องนี้ก่อน") : L("Nothing is waiting for tomorrow.", "พรุ่งนี้ไม่มีอะไรรออยู่"), n ? L(n === 1 ? "One tap and it is done" : "One tap each", n === 1 ? "แตะครั้งเดียวจบ" : "เรื่องละแตะเดียว") : L("Enjoy the evening", "พักผ่อนให้สบายนะคะ"))
+    : secHead((function(){ var o = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0);
+        return o && inn ? L(baht(o) + " goes out and " + baht(inn) + " comes in this week.", "สัปดาห์นี้มีเงินออก " + baht(o) + " และเงินเข้า " + baht(inn))
+          : o ? L(baht(o) + " goes out this week.", "สัปดาห์นี้มีเงินออก " + baht(o)) : L(baht(inn) + " comes in this week.", "สัปดาห์นี้มีเงินเข้า " + baht(inn)); })(),
+      L("What is due over the next 7 days", "รายการที่ครบกำหนดใน 7 วันข้างหน้า")));
+  s.classList.add("lv-week"); if (!eve) s.classList.add("lv-said");
   if (acts) s.appendChild(acts);
   if (ev.length){
     var c = el("div", "mw-card"), h = el("div", "mw-ch"), out = ev.reduce(function(m, x){ return m + (x.dir === "out" ? x.a : 0); }, 0); h.setAttribute("data-noi18n", "");
