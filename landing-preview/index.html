@@ -1193,6 +1193,14 @@
         <h2 id="qs-years" tabindex="-1"><span class="en">How long has it been running?</span><span class="th">เปิดกิจการมานานแค่ไหนแล้วคะ</span></h2>
         <div class="q-c"><label><input type="radio" name="years" value="lt1"><span><span class="en">Under 1 year</span><span class="th">ไม่ถึง 1 ปี</span></span></label><label><input type="radio" name="years" value="1to3"><span><span class="en">1 to 3 years</span><span class="th">1 ถึง 3 ปี</span></span></label><label><input type="radio" name="years" value="gt3"><span><span class="en">Over 3 years</span><span class="th">มากกว่า 3 ปี</span></span></label></div>
       </section>
+      <section class="qs" data-step="turnover" role="radiogroup" aria-labelledby="qs-turnover" hidden>
+        <h2 id="qs-turnover" tabindex="-1"><span class="en">Roughly how much does it sell in a year?</span><span class="th">ยอดขายต่อปีประมาณเท่าไหร่คะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="turnover" value="lt1_8m"><span><span class="en">Under ฿1.8 million</span><span class="th">ไม่ถึง 1.8 ล้านบาท</span></span></label><label><input type="radio" name="turnover" value="1_8to10m"><span><span class="en">฿1.8 to 10 million</span><span class="th">1.8 ถึง 10 ล้านบาท</span></span></label><label><input type="radio" name="turnover" value="10to50m"><span><span class="en">฿10 to 50 million</span><span class="th">10 ถึง 50 ล้านบาท</span></span></label><label><input type="radio" name="turnover" value="50to100m"><span><span class="en">฿50 to 100 million</span><span class="th">50 ถึง 100 ล้านบาท</span></span></label><label><input type="radio" name="turnover" value="gt100m"><span><span class="en">Over ฿100 million</span><span class="th">มากกว่า 100 ล้านบาท</span></span></label></div>
+      </section>
+      <section class="qs" data-step="staff" role="radiogroup" aria-labelledby="qs-staff" hidden>
+        <h2 id="qs-staff" tabindex="-1"><span class="en">How many people work there?</span><span class="th">ทีมงานมีกี่คนคะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="staff" value="1"><span><span class="en">Just me</span><span class="th">ทำคนเดียว</span></span></label><label><input type="radio" name="staff" value="2to10"><span><span class="en">2 to 10</span><span class="th">2 ถึง 10 คน</span></span></label><label><input type="radio" name="staff" value="11to50"><span><span class="en">11 to 50</span><span class="th">11 ถึง 50 คน</span></span></label><label><input type="radio" name="staff" value="51to200"><span><span class="en">51 to 200</span><span class="th">51 ถึง 200 คน</span></span></label><label><input type="radio" name="staff" value="gt200"><span><span class="en">Over 200</span><span class="th">มากกว่า 200 คน</span></span></label></div>
+      </section>
       <section class="qs" data-step="vat" role="radiogroup" aria-labelledby="qs-vat" hidden>
         <h2 id="qs-vat" tabindex="-1"><span class="en">Is it registered for VAT?</span><span class="th">จด VAT แล้วหรือยังคะ</span></h2>
         <div class="q-c"><label><input type="radio" name="vat" value="yes"><span><span class="en">Yes</span><span class="th">จดแล้ว</span></span></label><label><input type="radio" name="vat" value="no"><span><span class="en">No</span><span class="th">ยังไม่จด</span></span></label><label><input type="radio" name="vat" value="unsure"><span><span class="en">Not sure</span><span class="th">ไม่แน่ใจ</span></span></label></div>
@@ -1204,6 +1212,10 @@
       <section class="qs" data-step="app" role="radiogroup" aria-labelledby="qs-app" hidden>
         <h2 id="qs-app" tabindex="-1"><span class="en">What are the books kept in?</span><span class="th">ตอนนี้ทำบัญชีด้วยอะไรคะ</span></h2>
         <div class="q-c"><label><input type="radio" name="app" value="flowaccount"><span>FlowAccount</span></label><label><input type="radio" name="app" value="peak"><span>PEAK</span></label><label><input type="radio" name="app" value="excel"><span>Excel</span></label><label><input type="radio" name="app" value="paper"><span><span class="en">Paper</span><span class="th">กระดาษ</span></span></label><label><input type="radio" name="app" value="other"><span><span class="en">Something else</span><span class="th">อย่างอื่น</span></span></label></div>
+      </section>
+      <section class="qs" data-step="bank" role="radiogroup" aria-labelledby="qs-bank" hidden>
+        <h2 id="qs-bank" tabindex="-1"><span class="en">Which bank does the business mainly use?</span><span class="th">ธุรกิจใช้ธนาคารไหนเป็นหลักคะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="bank" value="kbank"><span><span class="en">KBank</span><span class="th">กสิกรไทย</span></span></label><label><input type="radio" name="bank" value="scb"><span><span class="en">SCB</span><span class="th">ไทยพาณิชย์</span></span></label><label><input type="radio" name="bank" value="bbl"><span><span class="en">Bangkok Bank</span><span class="th">กรุงเทพ</span></span></label><label><input type="radio" name="bank" value="ktb"><span><span class="en">Krungthai</span><span class="th">กรุงไทย</span></span></label><label><input type="radio" name="bank" value="other"><span><span class="en">Another bank</span><span class="th">ธนาคารอื่น</span></span></label></div>
       </section>
       <section class="qs" data-step="ref" hidden>
         <h2 id="qs-ref" tabindex="-1"><span class="en">Got a friend code?</span><span class="th">มีรหัสจากเพื่อนไหมคะ</span></h2>
@@ -1593,7 +1605,7 @@
   function phoneOk(p){ return /^\+[1-9]\d{6,14}$/.test(p); }
   function answers(){
     var e = qf.elements, ph = phone();
-    return { name: e.name.value.trim(), biz: e.biz.value.trim(), phone: phoneOk(ph) ? ph : "", line: e.line.value.trim(), ref: e.ref.value.trim(), biz_type: pick("biz_type"), years: pick("years"), vat: pick("vat"), books: pick("books"), app: pick("app") };
+    return { name: e.name.value.trim(), biz: e.biz.value.trim(), phone: phoneOk(ph) ? ph : "", line: e.line.value.trim(), ref: e.ref.value.trim(), biz_type: pick("biz_type"), years: pick("years"), turnover: pick("turnover"), staff: pick("staff"), bank: pick("bank"), vat: pick("vat"), books: pick("books"), app: pick("app") };
   }
   function any(a){ for (var k in a) if (a[k] && !(k === "ref" && a[k].toUpperCase() === ref)) return true; return false; }
   function send(quiet){

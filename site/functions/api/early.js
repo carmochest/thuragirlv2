@@ -16,11 +16,19 @@ const PLANS = ["Standard", "Pro"];
 const CHOICES = {
   biz_type: ["shop", "food", "services", "trading", "other"],
   years: ["lt1", "1to3", "gt3"],
+  turnover: ["lt1_8m", "1_8to10m", "10to50m", "50to100m", "gt100m"],
+  staff: ["1", "2to10", "11to50", "51to200", "gt200"],
+  bank: ["kbank", "scb", "bbl", "ktb", "other"],
   vat: ["yes", "no", "unsure"],
   books: ["me", "firm", "team", "nobody"],
   app: ["flowaccount", "peak", "excel", "paper", "other"],
 };
 // Typed answers and their longest length. "biz" is the company name ("company" is the honeypot).
+// Bigger than we serve well today (sales over about ฿100 million a year, or more than 50 staff).
+// The visitor sees no difference: the row is only tagged so the team can follow up personally.
+const ENTERPRISE = { turnover: ["gt100m"], staff: ["51to200", "gt200"] };
+const segment = (v) => (ENTERPRISE.turnover.includes(v.turnover) || ENTERPRISE.staff.includes(v.staff) ? "enterprise_later" : null);
+
 const TEXTS = { name: 80, biz: 120, line: 60 };
 // Phone arrives in international form (+66812345678); anything else is dropped.
 const PHONE = /^\+[1-9]\d{6,14}$/;
@@ -37,6 +45,10 @@ const COLUMNS = {
   line_id: "TEXT",
   biz_type: "TEXT",
   years: "TEXT",
+  turnover: "TEXT",
+  staff: "TEXT",
+  segment: "TEXT",
+  bank: "TEXT",
   vat: "TEXT",
   books: "TEXT",
   app: "TEXT",
@@ -133,9 +145,9 @@ async function saveAnswers(db, b, email) {
     db
       .prepare(
         "UPDATE early_access SET name = ?3, company_name = ?4, phone = ?5, line_id = ?6, biz_type = ?7, years = ?8, vat = ?9, books = ?10, app = ?11, " +
-          "ref_code = COALESCE(?12, ref_code), answered_at = ?13 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
+          "ref_code = COALESCE(?12, ref_code), answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
       )
-      .bind(email, token, v.name, v.biz, phone, v.line, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString())
+      .bind(email, token, v.name, v.biz, phone, v.line, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString(), v.turnover, v.staff, segment(v), v.bank)
       .run()
   );
   if (!res.meta || !res.meta.changes) return json({ error: "token" }, 403);
