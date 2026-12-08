@@ -66,8 +66,8 @@ function omDoc(u, name){ u.docs = u.docs || []; u.docs.push({ kind: "Owners' mon
 /* ── 1. money in from a director or shareholder: one question ── */
 function omInSheet(x){
   var u = me(), you = omYou(u), isYou = x.from === you;
-  var b = openGS(LT("Money in", "เงินเข้า"), isYou ? LT(baht(x.amt) + " came in from your own account", "เงินเข้า " + baht(x.amt) + " จากบัญชีของคุณ") : LT(baht(x.amt) + " came in from " + x.from, x.from + " โอนเข้ามา " + baht(x.amt)),
-    isYou ? LT(x.bank + ", " + nice(x.d) + ", from your own account. What is this money?", x.bank + " " + dmy(x.d) + " จากบัญชีส่วนตัวของคุณ เงินก้อนนี้คืออะไรคะ")
+  var b = openGS(LT("Money in", "เงินเข้า"), isYou ? LT("You sent the company " + baht(x.amt), "คุณโอนเข้าบริษัท " + baht(x.amt)) : LT(baht(x.amt) + " came in from " + x.from, x.from + " โอนเข้ามา " + baht(x.amt)),
+    isYou ? LT("From your personal bank account into the company's " + x.bank + " account, " + nice(x.d) + ". What is this money?", "จากบัญชีส่วนตัวของคุณเข้าบัญชี " + x.bank + " ของบริษัท " + dmy(x.d) + " เงินก้อนนี้คืออะไรคะ")
       : LT(x.bank + ", " + nice(x.d) + ". " + omNm(x.from) + " is a " + omRole(u, x.from) + ". What is this money?", x.bank + " " + dmy(x.d) + " " + omNm(x.from) + "เป็น" + omRole(u, x.from) + " เงินก้อนนี้คืออะไรคะ"));
   NIx(b); NIx($("#gs-t")); NIx($("#gs-sub")); NIx($("#gs-k"));
   var opts = el("div", "om-opts");
@@ -316,7 +316,7 @@ moreTasks = function(u, B, out){
   if (!u.hasData) return;
   var O = omEnsure(u), you = omYou(u), t = today();
   O.ins.forEach(function(x){
-    out.push({ k: "om-in:" + x.id, ic: "i-pay", t: x.from === you ? LT(baht(x.amt) + " came in from your own account", "เงินเข้า " + baht(x.amt) + " จากบัญชีของคุณ") : LT(baht(x.amt) + " came in from " + omNm(x.from), omNm(x.from) + " โอนเข้ามา " + baht(x.amt)), m: x.bank, amt: x.amt,
+    out.push({ k: "om-in:" + x.id, ic: "i-pay", t: x.from === you ? LT("You sent the company " + baht(x.amt), "คุณโอนเข้าบริษัท " + baht(x.amt)) : LT(baht(x.amt) + " came in from " + omNm(x.from), omNm(x.from) + " โอนเข้ามา " + baht(x.amt)), m: x.bank, amt: x.amt,
       late: { txt: LT("Needs one answer", "ตอบคำถามเดียว"), cls: "warn" }, btn: LT("Answer", "ตอบ"), rank: 2, fn: function(){ omInSheet(x); },
       story: { h: x.from === you ? LT("You sent the company " + baht(x.amt), "คุณโอนเงินเข้าบริษัท " + baht(x.amt)) : LT(omNm(x.from) + " sent the company " + baht(x.amt), omNm(x.from) + "โอนเงินเข้าบริษัท " + baht(x.amt)), p: LT("Tell me what it is and I draft the papers.", "บอกว่าเป็นเงินอะไร แล้วธุระเกิร์ลเตรียมเอกสารให้ค่ะ") } });
   });
