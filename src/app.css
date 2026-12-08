@@ -1946,3 +1946,51 @@ html.night .lv-dl .i{color:#8ED9D0}
 @media (min-width:601px){ .mb.lv{gap:22px} .lv-link{height:84px} }
 @media screen and (min-width:1024px){ .mb.lv{gap:26px} .lv-link{height:104px;margin:8px 0 6px} }
 @media print{ .lv-link{display:none} }
+
+/* ── Owners' money (app899.js): loans with owners, money the owner owes, dividends ── */
+.om-opts{display:grid;gap:8px;margin:6px 0 4px}
+.om-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px 16px;min-height:48px}
+.pill.acc.om-opt{justify-content:center}
+.om-opt small{font-weight:500;font-size:12px;color:var(--m-mute);white-space:nowrap}
+.om-box{background:var(--m-surface);border-radius:18px;padding:14px;display:grid;gap:8px;margin:8px 0;box-shadow:0 1px 2px rgb(0 0 0/.04),0 8px 22px rgb(15 21 20/.06)}
+.shB .om-box{background:var(--m-soft);box-shadow:none}
+.om-lab{font-size:13px;line-height:1.45;color:var(--m-mute)}
+.om-big{font:700 clamp(26px,7vw,30px)/1.1 var(--font-num);letter-spacing:-.01em;color:var(--m-ink)}
+.om-acct{font:700 15px var(--font-num)}
+.om-meter{height:8px;border-radius:9px;background:var(--m-line);overflow:hidden}
+.om-meter i{display:block;height:100%;background:var(--m-accent);border-radius:9px}
+.om-rows{display:grid;gap:6px;margin-top:4px}
+.om-r{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;line-height:1.4}
+.om-r .num{font-weight:700;white-space:nowrap;text-align:right}
+.om-r.mute{color:var(--m-mute)}
+.om-r.tot{font-weight:800;border-bottom:1px solid var(--m-line);padding-bottom:8px}
+.om-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;background:var(--m-t1);color:var(--m-ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;margin:4px 0}
+.om-chip.warn{background:color-mix(in srgb,var(--m-warn) 16%,transparent);color:var(--m-warn)}
+.om-amts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.om-amts button{border:0;border-radius:999px;background:var(--m-soft);color:var(--m-ink);font:700 14px var(--font-num);min-height:44px;padding:0 16px;cursor:pointer}
+.om-amts button[aria-pressed="true"]{background:var(--m-ink);color:var(--m-surface)}
+.om-pp{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.om-pp .ob-av{width:32px;height:32px;border-radius:50%;font-size:11px}
+.om-ppt{flex:1;display:grid;gap:1px}
+.om-ppt span{font-size:12px;color:var(--m-mute);line-height:1.35}
+.om-pp > b{font-family:var(--font-num);white-space:nowrap}
+.om-sw{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;padding:10px 0;cursor:pointer}
+.om-sw input{width:20px;height:20px;accent-color:var(--m-accent);flex:none}
+.om-tl{list-style:none;margin:10px 0;padding:14px;display:grid;gap:12px;background:var(--m-soft);border-radius:18px;font-size:13.5px;line-height:1.45}
+.om-tl li{display:flex;gap:10px;align-items:flex-start}
+.om-tl i{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;background:var(--m-surface);color:var(--m-mute)}
+.om-tl li.y i{background:var(--m-accent);color:var(--m-accent-ink)}
+.om-tl li.n span{color:var(--m-mute)}
+.om-test{border:0;background:none;color:var(--m-hint);font:600 13px var(--font-display);text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px;cursor:pointer;text-align:left}
+.om-wide{width:100%;margin-top:10px;padding:14px}
+.omB .om-person{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.omB .om-person + .om-person{border-top:1px solid var(--m-line)}
+.omB .om-person .tx{flex:1}
+.om-chev{transform:rotate(-90deg);color:var(--m-mute);flex:none}
+.om-div{display:flex;align-items:center;gap:12px;background:var(--m-soft);border-radius:18px;padding:14px;margin-top:10px}
+.om-div .tx{flex:1;display:grid;gap:2px}
+.om-div .tx span{font-size:12.5px;color:var(--m-mute);line-height:1.4}
+.om-div .pill{flex:none}
+.mb-ins.om-tap{cursor:pointer}
+.mb-ins.om-tap:focus-visible{outline:3px solid var(--m-accent);outline-offset:2px}
+@media print{.om-test{display:none}}
