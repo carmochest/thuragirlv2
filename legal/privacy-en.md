@@ -22,7 +22,7 @@ Privacy contact (data protection officer function): privacy@thuragirl.com
 | Books and documents | Bills, receipts, invoices, bank statements, sales reports, payroll data, chat messages with the assistant | You and the people in your company, and services you connect (FlowAccount, PEAK, banks, sales platforms) |
 | Billing | Plan, invoices, card brand and last 4 digits, a payment token | Beam, our payment provider. We never see or store your full card number. |
 | Messages | LINE user ID if you link LINE, notification settings, and your messages with support on LINE or by email | You and LINE |
-| Early access | Your email and, if you answer the short questions, your name, company or shop name, phone or LINE ID, answers about your business, and a friend code | You, on the early access form at thuragirl.com |
+| Early access | Your email, the friend code we give you, the friend code you typed (if any) and, if you answer the short questions, your name, company or shop name, phone or LINE ID, and answers about your business | You, on the early access form at thuragirl.com |
 | Device and usage | IP address, browser and device type, app version, push notification token, sign-in times, security logs, which personal data was viewed and by whom | Automatically, when you use the Service |
 | Reviewing CPAs | Name, CPA licence number, work email and phone. Not shown to clients, except the name and licence number on yearly audited statements where the law requires it | The CPA |
 
@@ -82,6 +82,7 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Identity check result | While the company is a client. Didit's session data is deleted when the account is deleted. |
 | Data after a trial or plan ends without payment | 90 days, then deleted except records the law requires us to keep |
 | Early access sign-ups | Until we invite you to the app or you ask us to remove them, and never more than 12 months |
+| Early access sign-up attempts: a count kept against a one-way fingerprint of the hour and your network address, to limit repeated tries. The address itself is not stored | Removed after the hour |
 | Backups | Up to 12 months, then they expire |
 
 When you delete your account, we delete or anonymise your personal data, except accounting records we must keep for the legal period.
