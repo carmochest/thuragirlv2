@@ -30,6 +30,7 @@ const FIELDS = [
   "books",
   "app",
   "ref_code",
+  "own_code",
   "plan",
   "lang",
   "country",

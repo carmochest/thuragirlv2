@@ -631,6 +631,15 @@
   .early-ok{width:56px;height:56px;border-radius:50%;background:var(--teal);color:var(--teal-ink);display:grid;place-items:center;margin-bottom:16px}
   .early-ok .i{width:28px;height:28px;stroke-width:2.4}
   .early-done .btn{margin-top:22px}
+  /* your own friend code, shown once you are on the list */
+  .mycode{margin-top:22px;padding:18px 18px 20px;border-radius:20px;background:var(--soft)}
+  .early .mycode p{margin:0}
+  .early .mycode .mc-k{font:700 13px/1.2 var(--body);color:var(--mute)}
+  .early .mycode .mc-c{margin-top:6px;font:800 30px/1.1 var(--body);letter-spacing:.14em;color:var(--ink);user-select:all;-webkit-user-select:all}
+  .early .mycode .mc-t{margin-top:10px;font-size:14.5px;color:var(--ink2)}
+  .mc-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .early-done .mc-b .btn{margin-top:0;min-height:48px;padding:0 12px;font-size:15px}
+  @media (max-width:360px){ .mc-b{grid-template-columns:1fr} }
   /* early access, step two: a few questions, one at a time */
   dialog.early{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
   dialog.early::-webkit-scrollbar{display:none}
@@ -1274,6 +1283,15 @@
     <h2 id="early-done-h"><span class="en">You're on the list.</span><span class="th">ลงชื่อเรียบร้อยแล้ว</span></h2>
     <h2 id="early-done-h2" hidden><span class="en">All set. Thank you.</span><span class="th">เรียบร้อย ขอบคุณค่ะ</span></h2>
     <p><span class="en">We'll email you the app link as soon as it opens. Questions? Write to hello@thuragirl.com.</span><span class="th">เราจะส่งลิงก์เข้าแอปให้ทางอีเมลทันทีที่เปิด มีคำถามเขียนมาได้ที่ hello@thuragirl.com</span></p>
+    <div class="mycode" id="early-code" hidden>
+      <p class="mc-k"><span class="en">Your friend code</span><span class="th">รหัสของคุณ</span></p>
+      <p class="mc-c" id="early-code-v" translate="no"></p>
+      <p class="mc-t"><span class="en">Share it. Your friend's first month is free, and you get a free month for every friend who becomes a paying customer, up to 12 a year.</span><span class="th">ส่งต่อให้เพื่อนได้เลย เพื่อนใช้ฟรีเดือนแรก และคุณได้ใช้ฟรี 1 เดือนต่อเพื่อนทุกคนที่สมัครแบบจ่ายเงิน สูงสุด 12 เดือนต่อปี</span></p>
+      <div class="mc-b">
+        <a class="btn btn-ink" id="early-line" target="_blank" rel="noopener"><span class="en">Share on LINE</span><span class="th">แชร์ทาง LINE</span></a>
+        <button type="button" class="btn btn-line" id="early-copy" aria-live="polite"><span class="mc-0"><span class="en">Copy link</span><span class="th">คัดลอกลิงก์</span></span><span class="mc-1" hidden><span class="en">Copied</span><span class="th">คัดลอกแล้ว</span></span></button>
+      </div>
+    </div>
     <button type="button" class="btn btn-line" id="early-close"><span class="en">Done</span><span class="th">ปิด</span></button>
   </div>
 </dialog>
@@ -1543,8 +1561,34 @@
     dlg.classList.add("morph"); dlg.style.height = h0 + "px"; void dlg.offsetHeight; dlg.style.height = h1 + "px";
     clearTimeout(mt); mt = setTimeout(function(){ dlg.classList.remove("morph"); dlg.style.height = ""; }, 500);
   }
+  /* your own friend code: the server answers it once, for a new sign-up; this browser keeps it for that email */
+  var myCode = "", codeBox = $("#early-code"), lineBtn = $("#early-line"), copyBtn = $("#early-copy"), copyT = 0;
+  function codeLink(){ return "https://thuragirl.com/?ref=" + myCode + "#early"; }
+  function shareText(){
+    return th()
+      ? "สมัครธุระเกิร์ลไว้แล้ว เธอดูแลบัญชีและภาษีให้ทั้งหมด สมัครด้วยรหัส " + myCode + " ใช้ฟรีเดือนแรก: " + codeLink()
+      : "I've signed up for ThuraGirl. She does your bookkeeping and taxes. Join with my code " + myCode + " and your first month is free: " + codeLink();
+  }
+  function keepCode(email, code){
+    if (/^[A-Z0-9]{4,16}$/.test(code || "")){ myCode = code; store("tg.web.code", JSON.stringify({ e: email.toLowerCase(), c: code })); return; }
+    myCode = "";
+    try { var k = JSON.parse(store("tg.web.code") || "null"); if (k && k.e === email.toLowerCase() && /^[A-Z0-9]{4,16}$/.test(k.c)) myCode = k.c; } catch (e) {}
+  }
+  function showCode(){
+    codeBox.hidden = !myCode;
+    if (!myCode) return;
+    $("#early-code-v").textContent = myCode;
+    lineBtn.href = "https://line.me/R/share?text=" + encodeURIComponent(shareText());
+  }
+  lineBtn.addEventListener("click", function(){ lineBtn.href = "https://line.me/R/share?text=" + encodeURIComponent(shareText()); });
+  copyBtn.addEventListener("click", function(){
+    var link = codeLink();
+    function ok(){ $(".mc-0", copyBtn).hidden = true; $(".mc-1", copyBtn).hidden = false; clearTimeout(copyT); copyT = setTimeout(function(){ $(".mc-0", copyBtn).hidden = false; $(".mc-1", copyBtn).hidden = true; }, 2000); }
+    function old(){ var ta = document.createElement("textarea"); ta.value = link; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0"; dlg.appendChild(ta); ta.select(); try { if (document.execCommand("copy")) ok(); } catch (e) {} dlg.removeChild(ta); copyBtn.focus({ preventScroll: true }); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, old); else old();
+  });
   function done(answered){
-    morph(function(){ $("#early-done-h").hidden = !!answered; $("#early-done-h2").hidden = !answered; panel("done"); });
+    morph(function(){ $("#early-done-h").hidden = !!answered; $("#early-done-h2").hidden = !answered; showCode(); panel("done"); });
     if (dlg.open) $("#early-close").focus({ preventScroll: true });
   }
   function openEarly(p){
@@ -1569,11 +1613,12 @@
     post({ email: v, plan: plan || "", lang: root.lang, ref: ref, company: form.company.value || "" })
       .then(function(d){
         /* the email is saved from here on; the questions are extra and never block it */
+        keepCode(v, d && d.code);
         if (d && d.token){ saved = { email: v, token: d.token }; track("lead"); startQs(); }
         else done(false);
       })
       .catch(function(r){
-        if (TRIAL && !(r && r.status === 400)){ saved = { trial: true }; track("lead"); startQs(); return; }
+        if (TRIAL && !(r && r.status === 400)){ saved = { trial: true }; myCode = "K7M4PQX"; track("lead"); startQs(); return; }   /* a sample code, so the preview shows the finished screen */
         showErr(r && r.status === 400 ? "bad" : "net");
       })
       .then(function(){ go.disabled = false; });
