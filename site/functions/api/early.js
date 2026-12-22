@@ -44,6 +44,7 @@ const COLUMNS = {
   country: "TEXT",
   ref_code: "TEXT",
   own_code: "TEXT",
+  first_token: "INTEGER",
   token: "TEXT",
   name: "TEXT",
   company_name: "TEXT",
@@ -167,10 +168,12 @@ async function signUp(db, b, email, request, quiet) {
     withTable(db, () =>
       db
         .prepare(
-          "INSERT INTO early_access (email, plan, lang, country, signed_up_at, ref_code, token, own_code) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) " +
+          "INSERT INTO early_access (email, plan, lang, country, signed_up_at, ref_code, token, own_code, first_token) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1) " +
             "ON CONFLICT(email) DO UPDATE SET plan = COALESCE(excluded.plan, early_access.plan), " +
-            // own_code is not touched here: a code is made only with a new row. Nobody is their own friend.
-            "ref_code = CASE WHEN excluded.ref_code = early_access.own_code THEN early_access.ref_code ELSE COALESCE(early_access.ref_code, excluded.ref_code) END, " +
+            // Entering an email again changes neither its own code nor its friend's code: whoever types
+            // somebody's email must not be able to name themselves that person's friend. The token handed
+            // out on a repeat is marked (first_token 0), so the answers sent with it cannot set a friend's code.
+            "first_token = CASE WHEN early_access.answered_at IS NULL THEN 0 ELSE early_access.first_token END, " +
             "token = CASE WHEN early_access.answered_at IS NULL THEN excluded.token ELSE early_access.token END " +
             "RETURNING token, answered_at, own_code, signed_up_at"
         )
@@ -206,13 +209,15 @@ async function saveAnswers(db, b, email) {
   for (const [k, max] of Object.entries(TEXTS)) v[k] = text(a[k], max);
   for (const [k, list] of Object.entries(CHOICES)) v[k] = list.includes(a[k]) ? a[k] : null;
   const phone = typeof a.phone === "string" && PHONE.test(a.phone) ? a.phone : null;
+  // A friend's code is taken from the answers only with the token given when the row was made,
+  // only when the row holds none yet, and never the person's own code.
   const ref = refCode(a.ref);
 
   const res = await withTable(db, () =>
     db
       .prepare(
         "UPDATE early_access SET name = ?3, company_name = ?4, phone = ?5, line_id = ?6, biz_type = ?7, years = ?8, vat = ?9, books = ?10, app = ?11, " +
-          "ref_code = CASE WHEN ?12 = own_code THEN ref_code ELSE COALESCE(?12, ref_code) END, answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
+          "ref_code = CASE WHEN first_token = 1 AND ref_code IS NULL AND ?12 IS NOT own_code THEN ?12 ELSE ref_code END, answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
       )
       .bind(email, token, v.name, v.biz, phone, v.line, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString(), v.turnover, v.staff, segment(v), v.bank)
       .run()
