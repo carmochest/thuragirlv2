@@ -11,6 +11,7 @@
 // The token is handed out with step 1 and is needed for step 2, so knowing somebody's email is not
 // enough to overwrite what they told us. An email that already has answers gets no new token.
 // The table and any columns it lacks are created on first use.
+// Entering emails is limited to ten an hour for one visitor (429 after that); answers are not counted.
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLANS = ["Standard", "Pro"];
@@ -116,6 +117,30 @@ async function ensureTable(db) {
   }
   // no two sign-ups share a code (rows without one are not compared)
   await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS early_access_own_code ON early_access (own_code)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS early_tries (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)").run();
+}
+
+// One visitor may enter an email ten times an hour: enough for typing mistakes and a shared office,
+// too few to try a list of addresses. The visitor is counted by a fingerprint of the hour and their
+// network address; the address itself is never stored, and counts from earlier hours are removed.
+const TRIES_PER_HOUR = 10;
+async function tooMany(db, request) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return false;
+  try {
+    const win = Math.floor(Date.now() / 3600000);
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(win + ":" + ip));
+    const k = Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, "0")).join("");
+    const row = await withTable(db, () =>
+      db.prepare("INSERT INTO early_tries (k, win, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, win).first()
+    );
+    if (row && row.n === 1) await db.prepare("DELETE FROM early_tries WHERE win < ?1").bind(win).run();
+    return !!row && row.n > TRIES_PER_HOUR;
+  } catch (e) {
+    // counting must never stop a real sign-up
+    console.error("early_tries failed", e && e.message);
+    return false;
+  }
 }
 
 // Runs fn; if the table or a column is missing, creates what is missing and runs it once more.
@@ -223,7 +248,9 @@ export async function onRequestPost({ request, env }) {
 
   if (!env.DB) return json({ error: "unavailable" }, 503);
   try {
-    return b.answers !== undefined ? await saveAnswers(env.DB, b, email) : await signUp(env.DB, b, email, request);
+    if (b.answers !== undefined) return await saveAnswers(env.DB, b, email);
+    if (await tooMany(env.DB, request)) return json({ error: "slow" }, 429);
+    return await signUp(env.DB, b, email, request);
   } catch (e) {
     console.error("early_access write failed", e && e.message);
     return json({ error: "unavailable" }, 503);
