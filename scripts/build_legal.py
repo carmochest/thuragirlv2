@@ -83,6 +83,8 @@ def render(md_text: str, lang: str) -> tuple[str, str]:
     # Drop the drafting note "(draft ..., not published)" / "(ร่าง ... ยังไม่เผยแพร่)".
     version = re.sub(r"\s*\((?:draft|ร่าง)[^)]*\)", "", version)
     body_md = "\n".join(lines[3:])
+    # Notes to ourselves (<!-- ... -->) stay in the source, never on the page.
+    body_md = re.sub(r"<!--.*?-->\n?", "", body_md, flags=re.S)
     md = markdown.Markdown(extensions=["tables", "sane_lists"])
     body = md.convert(body_md)
     version_html = markdown.markdown(version)[3:-4]  # strip <p></p>

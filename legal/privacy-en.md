@@ -63,11 +63,12 @@ We share personal data only with the following, under written agreements that re
 | Licensed CPAs we work with | Reviewing your books | Thailand |
 | Government bodies (Revenue Department, DBD, Social Security Office, courts, police) | When the law requires it, or when you ask us to file for you | Thailand |
 
+<!-- NEEDS SURF BEFORE GOING LIVE: confirm the Anthropic and Mistral accounts exclude our data from training, and Mistral zero retention for OCR (backend docs/AI.md). -->
 We do not sell personal data, and we do not allow AI providers to train their models on it.
 
 ## 5. Sending data outside Thailand
 
-Our own database, files and backups are in Thailand. Some providers above process data abroad. Where the destination country may not have data protection standards equal to Thailand's, we rely on your consent (after telling you this), on the transfer being needed to perform our contract with you, or on contractual safeguards with the provider that meet PDPA standards (s. 28 and s. 29). Before data goes to an AI provider, we remove or mask ID numbers, tax IDs, bank account numbers, phone numbers and email addresses. We never send your company's tax ID or bank numbers, or files marked confidential (such as HR, contracts and legal files).
+Our own database, files and backups are in Thailand. Some providers above process data abroad. Where the destination country may not have data protection standards equal to Thailand's, we rely on your consent (after telling you this), on the transfer being needed to perform our contract with you, or on contractual safeguards with the provider that meet PDPA standards (s. 28 and s. 29). When we send text to an AI provider, such as a chat question or the text read from a page, we first replace ID numbers, tax IDs, bank account numbers, phone numbers and email addresses with placeholders. A photo or PDF cannot be masked this way: to read a receipt or bill, the AI receives the whole file, including any names, tax IDs and account numbers printed on it, your company's own included. Only receipts and bills are sent as files. We never send registration papers, payroll files, chat attachments or files marked confidential (such as HR, contracts and legal files).
 
 ## 6. How long we keep it
 
@@ -76,7 +77,7 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Accounting records, tax registers, filings and supporting documents | 5 years after the end of the fiscal year (7 if you ask, or if an authority orders it), as Thai accounting and tax law requires |
 | Uploads that never became an entry | 180 days |
 | Chat conversations with the assistant, and support conversations on LINE and by email | 2 years, or until you delete your account |
-| AI request and response copies (masked) | 90 days |
+| Records of what we send to AI and its answers, with numbers replaced (for receipts and bills read as files, only the file's reference and size) | 90 days |
 | Security logs and personal data access logs | 2 years |
 | Identity check result | While the company is a client. Didit's session data is deleted when the account is deleted. |
 | Data after a trial or plan ends without payment | 90 days, then deleted except records the law requires us to keep |

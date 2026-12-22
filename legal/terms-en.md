@@ -33,7 +33,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - AI can make mistakes. It may misread a document or misunderstand a question. Every AI result is checked by rules and, until automatic posting has been earned for a document type, by a person.
 - The AI assistant answers questions about your own books and applies Thai tax rules from our written rule set, the same rules used to keep your books. It does not give legal advice or advice outside your business's books. When a question needs a government office, another company or a judgement our rules do not cover, we pass it to our team and tell you when you will hear back.
 - Automatic posting is turned on gradually, per company and per document type, only after a track record of correct results, and is always sampled in review. You can ask for it to be turned off.
-- Before we first use AI on your documents we ask for your consent, because it sends masked data to AI providers outside Thailand (see our Privacy Policy). If you do not consent, you can still enter records by hand.
+- Before we first use AI on your documents we ask for your consent, because it sends data to AI providers outside Thailand: text with ID and account numbers replaced, and photos or PDFs of your receipts and bills in full (see our Privacy Policy). If you do not consent, you can still enter records by hand.
 
 ## 4. Your account and who can use it
 
@@ -71,6 +71,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - **You own your data**: your documents, entries, reports and company records.
 - You give us permission to store, process and copy your data only as needed to run the Service for you, to keep it secure, and to meet our legal duties.
 - **Improving the Service.** When an entry is corrected in review, we use the correction to improve our rules and checks. We may also use de-identified and aggregated data (which no longer identifies you, your company or any person) to improve the Service and to report general statistics.
+<!-- NEEDS SURF BEFORE GOING LIVE: confirm the Anthropic and Mistral accounts exclude our data from training, and Mistral zero retention for OCR (backend docs/AI.md). -->
 - We do not sell your data. We do not allow our AI providers to train their models on your data.
 - **Personal data in your books** (for example your employees, customers and suppliers): for this data you are the data controller and we process it on your behalf. The data processing terms in section 14 apply. You confirm you have a lawful basis to give it to us.
 - How we handle personal data about you is explained in our **Privacy Policy**.
