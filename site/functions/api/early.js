@@ -11,7 +11,8 @@
 // The token is handed out with step 1 and is needed for step 2, so knowing somebody's email is not
 // enough to overwrite what they told us. An email that already has answers gets no new token.
 // The table and any columns it lacks are created on first use.
-// Entering emails is limited to ten an hour for one visitor (429 after that); answers are not counted.
+// One visitor is shown a code for at most ten emails an hour. Past that every sign-up is still saved,
+// with its code kept in the row, but the answer carries no code.
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLANS = ["Standard", "Pro"];
@@ -120,8 +121,9 @@ async function ensureTable(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS early_tries (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)").run();
 }
 
-// One visitor may enter an email ten times an hour: enough for typing mistakes and a shared office,
-// too few to try a list of addresses. The visitor is counted by a fingerprint of the hour and their
+// One visitor is shown a code for ten emails an hour: past that, new and existing emails answer alike,
+// so a list of addresses cannot be tried. Nobody is turned away: many real people can share one
+// address (an office, a mobile network). The visitor is counted by a fingerprint of the hour and their
 // network address; the address itself is never stored, and counts from earlier hours are removed.
 const TRIES_PER_HOUR = 10;
 async function tooMany(db, request) {
@@ -154,7 +156,7 @@ async function withTable(db, fn) {
   }
 }
 
-async function signUp(db, b, email, request) {
+async function signUp(db, b, email, request, quiet) {
   const plan = PLANS.includes(b.plan) ? b.plan : null;
   const lang = b.lang === "th" ? "th" : "en";
   const country = (request.cf && request.cf.country) || null;
@@ -190,7 +192,7 @@ async function signUp(db, b, email, request) {
   const out = { ok: true };
   // Already answered: no token, so the page goes straight to "you're on the list".
   if (row && !row.answered_at && row.token === token) out.token = token;
-  if (fresh) out.code = row.own_code;
+  if (fresh && !quiet) out.code = row.own_code;
   return json(out);
 }
 
@@ -249,8 +251,9 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "unavailable" }, 503);
   try {
     if (b.answers !== undefined) return await saveAnswers(env.DB, b, email);
-    if (await tooMany(env.DB, request)) return json({ error: "slow" }, 429);
-    return await signUp(env.DB, b, email, request);
+    // Past the limit the sign-up is still saved, so a real person on a shared network is never lost;
+    // only the code is left out of the answer, which is what an email already on the list gets too.
+    return await signUp(env.DB, b, email, request, await tooMany(env.DB, request));
   } catch (e) {
     console.error("early_access write failed", e && e.message);
     return json({ error: "unavailable" }, 503);
