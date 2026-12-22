@@ -1,8 +1,8 @@
 # ThuraGirl Terms of Service
 
-Version 1.2 (draft, 22 Dec 2026, not published) · Effective date: **[TO FILL: date]**
+Version 1.2 · Updated 22 December 2026
 
-These terms are a contract between you and **[TO FILL: registered company name]** ("ThuraGirl", "we", "us"), company registration number **[TO FILL]**, registered office **[TO FILL: address]**. They cover the ThuraGirl website (thuragirl.com), the web app (app.thuragirl.com) and the ThuraGirl iPhone and Android apps (together, "the Service").
+These terms are a contract between you and ThuraGirl ("ThuraGirl", "we", "us"). They cover the ThuraGirl website (thuragirl.com), the web app (app.thuragirl.com) and the ThuraGirl iPhone and Android apps (together, "the Service").
 
 By creating an account, starting a trial or paying for a plan, you accept these terms. If you accept for a company, you confirm that you may bind that company, and "you" means both you and the company.
 
@@ -143,4 +143,3 @@ When we process personal data on your behalf, we:
 - Support: LINE Official Account @thuragirl or support@thuragirl.com
 - Privacy and personal data requests: privacy@thuragirl.com
 - Security: security@thuragirl.com
-- Post: **[TO FILL: registered company name and address]**

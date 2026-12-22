@@ -1,15 +1,15 @@
 # ThuraGirl Privacy Policy
 
-Version 1.1 (draft, 22 Dec 2026, not published) · Effective date: **[TO FILL: date]**
+Version 1.1 · Updated 22 December 2026
 
-This policy explains how **[TO FILL: registered company name]** ("ThuraGirl", "we") collects, uses and protects personal data, as required by the Personal Data Protection Act B.E. 2562 (2019) ("PDPA"). It covers thuragirl.com, app.thuragirl.com and the ThuraGirl iPhone and Android apps.
+This policy explains how ThuraGirl ("ThuraGirl", "we") collects, uses and protects personal data, as required by the Personal Data Protection Act B.E. 2562 (2019) ("PDPA"). It covers thuragirl.com, app.thuragirl.com and the ThuraGirl iPhone and Android apps.
 
 ## 1. Who is responsible
 
 - **For your account data** (you as a user, director, shareholder or reviewing CPA), ThuraGirl is the **data controller**.
 - **For personal data inside a client's books** (for example employees on payroll, customers and suppliers named on invoices), the client company is the data controller and ThuraGirl processes the data on its behalf. If your data is in a client's books, please contact that company first; we will help them answer you.
 
-Controller: **[TO FILL: registered company name]**, registration number **[TO FILL]**, **[TO FILL: registered address]**.
+Controller: ThuraGirl, Bangkok, Thailand.
 Privacy contact (data protection officer function): privacy@thuragirl.com
 
 ## 2. What we collect
@@ -58,8 +58,8 @@ We share personal data only with the following, under written agreements that re
 | Beam | Card and PromptPay payments | Thailand |
 | FlowAccount, PEAK | Accounting software you connect, or that we use for "ThuraGirl handles it" | Thailand |
 | LINE | Notifications and support chat, if you use LINE | Japan and Thailand |
-| Email provider **[TO FILL: Amazon SES or other]** and Google Workspace | Sending emails and answering support emails | **[TO FILL]** and United States |
-| Sentry | Error reports, with personal data removed | **[TO FILL: US or EU]** |
+| Email services, including Google Workspace | Sending emails and answering support emails | Outside Thailand |
+| Sentry | Error reports, with personal data removed | Outside Thailand |
 | Licensed CPAs we work with | Reviewing your books | Thailand |
 | Government bodies (Revenue Department, DBD, Social Security Office, courts, police) | When the law requires it, or when you ask us to file for you | Thailand |
 
@@ -127,4 +127,3 @@ If we change this policy in a way that matters, we will tell you in the app or b
 - Privacy and personal data requests: privacy@thuragirl.com
 - Security: security@thuragirl.com
 - Support: LINE Official Account @thuragirl or support@thuragirl.com
-- Post: **[TO FILL: registered company name and address]**
