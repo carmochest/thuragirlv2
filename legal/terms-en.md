@@ -63,7 +63,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 ## 7. Cancelling and refunds
 
 - **Monthly plan.** Cancel any time in Settings. The plan runs to the end of the period you have paid for and then stops. We do not refund part months.
-- **Annual plan.** Full refund if you cancel within 14 days of the payment. One exception: if we have already filed your free company registration with the DBD, we deduct the government fees we actually paid for it from the refund. After 14 days there is no refund, and the plan runs to the end of the year.
+- **Annual plan.** Full refund if you cancel within 14 days of the payment. One exception: if we have already filed your free company registration with the DBD, we deduct the government fees we actually paid for it from the refund. The annual plan runs for 12 months from the day it starts, whichever month your accounting year ends. After 14 days there is no refund, and the plan runs to the end of those 12 months.
 - Nothing in this section removes a refund right that the law gives you.
 - After cancellation your account becomes read-only. You can export your data for 90 days (see section 9).
 
