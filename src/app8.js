@@ -340,8 +340,8 @@ function tfaLogin(acc, done){
 }
 
 /* plan and billing: the page is ready; payments go through Beam once Surf's backend is live */
-var PLANS = [["standard", "Standard", 1999, ["200 documents a month", "500 bank and platform lines, 300 chat messages", "3 sign-ins, payroll for up to 10 staff", "VAT, withholding tax and social security every month"]],
-  ["pro", "Pro", 3999, ["1,000 documents a month", "3,000 bank and platform lines, 1,500 chat messages", "10 sign-ins, payroll for up to 50 staff", "Everything in Standard, with higher limits"]]];
+var PLANS = [["standard", "Standard", 1999, ["About 200 documents a month", "Payroll for all your staff", "VAT, withholding tax and social security every month"]],
+  ["pro", "Pro", 3999, ["About 1,000 documents a month", "Payroll for all your staff", "Everything in Standard, with more documents"]]];
 function billingCard(u, root){
   var c = card("Your plan"), trialEnd = addDays(iso(new Date(u.created || Date.now())), 14), cur = u.plan || "";
   c.appendChild(el("p", "st-p", cur ? "You're on " + PLANS.filter(function(p){ return p[0] === cur; })[0][1] + (u.planPending ? ". Payment is waiting for checkout." : ".") : "Free trial until " + niceY(trialEnd) + ". Pick a plan whenever you're ready; nothing is charged until the trial ends."));
