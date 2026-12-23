@@ -13,7 +13,7 @@ const page = ({ public_key: key, ran_at: ranAt, went }) => `<!doctype html>
 
 export default {
   async scheduled(_event, env) {
-    console.log(`sign-ups: ${await run({ db: env.DB, appUrl: env.APP_URL })}`);
+    console.log(`sign-ups: ${await run({ db: env.DB, appUrl: env.APP_URL, access: { id: env.ACCESS_CLIENT_ID, secret: env.ACCESS_CLIENT_SECRET } })}`);
   },
 
   async fetch(request, env) {

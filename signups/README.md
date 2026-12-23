@@ -9,11 +9,12 @@ The app's half, with the exact message, is in the backend's `docs/EARLY-ACCESS.m
 1. A delivery that got no answer is sent again under the same ID. The app does a delivery once.
 2. Somebody who answered the questionnaire after they were sent is sent once more, so their answers arrive. They keep their place.
 3. It asks how many places are open. That question is about nobody.
-4. It sends that many people, twenty at the most, and writes down what became of each: `taken`, `known`, `left_out`, or back in line.
+4. When some are, it asks who is next. The app hears when each person who waits signed up, what they sell and which app they use, each under a random ID made for this one question: no address and no name. The first 1,000 by sign-up are in it. The app answers with the IDs it wants and keeps nothing.
+5. It sends those people, twenty at the most, and writes down what became of each: `taken`, `known`, `left_out`, or back in line.
 
-**Who is next** is the app's own order, repeated here because the app only sorts what it is sent. While the first places are kept for services: people who sell services or skipped that question, FlowAccount and PEAK users after the others, then services before skipped, then whoever signed up first. After that: whoever signed up first.
+**Who is next** is for the app to say. The order is written there and nowhere else.
 
-**Never sent:** a company too big for the plans on sale (`segment`), test addresses, and somebody who left only an email less than an hour ago, because they may be answering the questions right now.
+**Never named in the question, and never sent:** a company too big for the plans on sale (`segment`), test addresses, and somebody who left only an email less than an hour ago, because they may be answering the questions right now.
 
 **What goes along:** email, sign-up time, language, plan, friend code, and the answers the app fills in for them (`FIELDS` in `src/send.js`). Never a name, a phone number or a LINE ID.
 
@@ -24,13 +25,28 @@ In the website's own database (D1 `thuragirl-waitlist`), in two tables it makes 
 - `app_sent`: who was sent, under which random ID, and what the app answered.
 - `app_sender`: its key pair, and how the last run went. The Worker makes the pair the first time it is opened, so that nobody has to use a terminal. The private half is therefore in this database and not in Cloudflare's secrets.
 
+**Removing a person** (somebody asks to be taken off the list): `app_sent` holds their address too, beside the sign-up. Delete both rows, or their address stays:
+
+```sql
+DELETE FROM app_sent WHERE email = '...';
+DELETE FROM early_access WHERE email = '...';
+```
+
+If their row in `app_sent` said `taken`, the app has an invitation for them as well: tell the app's side.
+
 To change the key, delete the row in `app_sender`, open the Worker's page, and give the app the new public half.
 
 ## Its page
 
 Shows the public key, which is not a secret, and when it last ran. It cannot start a run and shows nothing about people.
 
+## While the app is behind a sign-in wall
+
+Before the launch, Cloudflare Access may stand before all of `app.thuragirl.com`. A service token then lets this Worker through, as two secrets of the Worker: `ACCESS_CLIENT_ID` and `ACCESS_CLIENT_SECRET` (Settings, Variables and Secrets, type Secret). Both set, they go along with every call; without both, neither does. Remove them when the wall comes down. The app checks the signature all the same.
+
 ## If something goes wrong
+
+The app emails our side when it has heard nothing usable for three hours or refuses a delivery, once a day at the most.
 
 A run that could not tell the app fails, so it is red under the Worker's Cron Events in Cloudflare, and the next hour tries again. "the app is not listening yet" is not a failure: the app has not been given the public key.
 

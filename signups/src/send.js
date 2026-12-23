@@ -1,22 +1,29 @@
 // Sends the people who signed up on thuragirl.com to the app, when the app has pilot places open. Nobody runs it by
-// hand and the app never fetches the list: it is told about as many people as it has places for, and nobody else.
+// hand and the app never fetches the list: it is told who as many people are as it has places for, and nobody else.
 //
 // One run:
 //   1. A delivery that got no answer is sent again under the same ID. The app does a delivery once.
 //   2. Somebody who answered the questionnaire after they were sent is sent once more, so their answers arrive.
 //   3. The app is asked how many places are open. That question is about nobody.
-//   4. That many people, the next in line, are sent. What the app answers is written beside each.
+//   4. When some are, the app is asked who is next. It hears when each person who waits signed up and two of their
+//      answers (WAITING), under a random ID made for this one question, and answers with the IDs it wants. It is not
+//      told who anybody is, and the website does not know the order: that is the app's.
+//   5. Those people are sent. What the app answers is written beside each.
 //
-// What goes along is in FIELDS. Never a name, a phone number or a LINE ID: the app refuses a delivery with one.
+// What goes along then is in FIELDS. Never a name, a phone number or a LINE ID: the app refuses a delivery with one.
 
 import { newKeyPair, signedMessage } from "./message.js";
 
 /** What the app is told of a person, beside a random ID made for them here. */
 export const FIELDS = ["email", "signed_up_at", "lang", "plan", "ref_code", "biz_type", "years", "vat", "books", "app", "company_name", "answered_at"];
+/** What the app is told of somebody who waits, beside that random ID. Nothing that says who they are. */
+export const WAITING = ["signed_up_at", "biz_type", "app"];
 /** What is read here and never sent. */
 const OWN = ["segment"];
 /** The most people one delivery may hold. */
 const MOST = 20;
+/** The most people one question may hold. */
+const MOST_WAITING = 1000;
 /** Somebody who has only left an email may be answering the questions right now: they wait this long. */
 const ANSWERING_MS = 60 * 60 * 1000;
 /** People the app leaves out free their places again, so a run asks more than once. It never goes on for ever. */
@@ -42,11 +49,11 @@ export async function senderKey(db, now) {
 }
 
 /** One run. Answers how it went in a word or two, with no person in it; throws when the app could not be told. */
-export async function run({ db, appUrl, fetcher = fetch, now = () => new Date(), newId = () => crypto.randomUUID() }) {
+export async function run({ db, appUrl, access, fetcher = fetch, now = () => new Date(), newId = () => crypto.randomUUID() }) {
   const key = await senderKey(db, now());
   let went = "failed";
   try {
-    went = await deliver({ db, privateKey: key.private_key, appUrl, fetcher, now, newId });
+    went = await deliver({ db, privateKey: key.private_key, appUrl, access, fetcher, now, newId });
     return went;
   } finally {
     await db.prepare("UPDATE app_sender SET ran_at = ?1, went = ?2 WHERE id = 1").bind(now().toISOString(), went).run();
@@ -82,12 +89,18 @@ async function deliver(to) {
   for (let round = 0; round < ROUNDS; round += 1) {
     const places = await ask(to, "places", newId());
     if (places === null) return "the app is not listening yet";
-    if (!Number.isInteger(places.open) || typeof places.servicesFirst !== "boolean") throw new Error("the app's answer about places cannot be read");
+    if (!Number.isInteger(places.open)) throw new Error("the app's answer about places cannot be read");
     if (places.open < 1) return "no place is open";
-    const next = await all(nextInLine(db, people, places, now()));
-    if (next.length === 0) return "nobody is waiting";
+    const waiting = (await all(waitingPeople(db, people, now()))).map((one) => ({ ...one, entry: newId() }));
+    if (waiting.length === 0) return "nobody is waiting";
+    const answer = await ask(to, "next", newId(), { waiting: waiting.map((one) => ({ entry: one.entry, ...only(WAITING, one) })) });
+    if (answer === null) return "the app is not listening yet";
+    const wanted = new Set(Array.isArray(answer.next) ? answer.next : [null]);
+    const sending = waiting.filter((one) => wanted.has(one.entry));
+    // Never more than it said there are places, and nobody it was not asked about.
+    if (sending.length !== wanted.size || sending.length > Math.min(places.open, MOST)) throw new Error("the app's answer about who is next cannot be read");
+    if (sending.length === 0) return "nobody who waits is next yet";
     const delivery = newId();
-    const sending = next.map((one) => ({ ...one, entry: newId() }));
     await db.batch(sending.map((one) => db.prepare("INSERT INTO app_sent (email, entry, delivery, state, told_answers, sent_at) VALUES (?1, ?2, ?3, 'sending', ?4, ?5)").bind(one.email, one.entry, delivery, one.answered_at, now().toISOString())));
     const became = await send(to, delivery, sending);
     if (became === null) return "the app is not listening yet";
@@ -97,29 +110,26 @@ async function deliver(to) {
 }
 
 /**
- * The next people in line, as many as there are places. The order is the app's own (`pilot_invites_offer`), because
- * the app only sorts what it is sent. While the first places are kept for services: people who sell services or
- * skipped that question, those whose books are in FlowAccount or PEAK after the others, then services before
- * skipped. Always: whoever signed up first. A company too big for the plans on sale is never sent, and nothing in
- * the app would notice if it were.
+ * Everybody who waits, the longest standing first. Who of them is next is the app's to say. Not named to it at all:
+ * a company too big for the plans on sale, a test address, and somebody who may still be answering the questions.
  */
-function nextInLine(db, people, { open, servicesFirst }, now) {
-  const services = "CASE WHEN p.app IN ('flowaccount', 'peak') THEN 2 ELSE 0 END + CASE WHEN p.biz_type = 'services' THEN 0 ELSE 1 END, ";
+function waitingPeople(db, people, now) {
   return db.prepare(
     `SELECT p.* FROM ${people} p
      WHERE p.email NOT IN (SELECT email FROM app_sent)
        AND p.email NOT LIKE '%@example.com'
        AND p.segment IS NULL
        AND (p.answered_at IS NOT NULL OR p.signed_up_at <= ?1)
-       ${servicesFirst ? "AND (p.biz_type IS NULL OR p.biz_type = 'services')" : ""}
-     ORDER BY ${servicesFirst ? services : ""}p.signed_up_at, p.email LIMIT ?2`,
-  ).bind(new Date(now.getTime() - ANSWERING_MS).toISOString(), Math.min(open, MOST));
+     ORDER BY p.signed_up_at, p.email LIMIT ${MOST_WAITING}`,
+  ).bind(new Date(now.getTime() - ANSWERING_MS).toISOString());
 }
+
+/** Only the named fields of somebody, without those they left empty. */
+const only = (fields, one) => Object.fromEntries(fields.filter((name) => one[name] != null).map((name) => [name, one[name]]));
 
 /** Send one delivery and write down what became of each. `null` when the app is not listening; the delivery then waits. */
 async function send(to, delivery, people) {
-  const told = people.map((one) => Object.fromEntries([["entry", one.entry], ...FIELDS.filter((name) => one[name] != null).map((name) => [name, one[name]])]));
-  const answer = await ask(to, "sign-ups", delivery, told);
+  const answer = await ask(to, "sign-ups", delivery, { people: people.map((one) => ({ entry: one.entry, ...only(FIELDS, one) })) });
   if (answer === null) return null;
   const became = answer.entries;
   if (!became || people.some((one) => !OUTCOMES.includes(became[one.entry]))) throw new Error("the app's answer about a delivery cannot be read");
@@ -132,18 +142,19 @@ async function send(to, delivery, people) {
 }
 
 /** Call the app. `null` when it answers that there is no such address: the website's key is not in its settings yet. */
-async function ask({ privateKey, appUrl, fetcher, now }, route, id, people) {
-  const message = await signedMessage(privateKey, `app/${route}`, id, now(), people);
+async function ask({ privateKey, appUrl, access, fetcher, now }, route, id, more) {
+  const message = await signedMessage(privateKey, `app/${route}`, id, now(), more);
   const response = await fetcher(`${appUrl}/api/website/${route}`, {
     method: "POST",
     // The app takes calls that change something only from its own address. What lets this one in is the signature.
-    headers: { "Content-Type": "application/json", Origin: appUrl },
+    // While a sign-in wall (Cloudflare Access) stands before the app, a service token lets this one through it as well.
+    headers: { "Content-Type": "application/json", Origin: appUrl, ...(access?.id && access?.secret ? { "CF-Access-Client-Id": access.id, "CF-Access-Client-Secret": access.secret } : {}) },
     body: JSON.stringify({ message }),
     redirect: "manual",
     signal: AbortSignal.timeout(20_000),
   });
   if (response.status === 404) return null;
-  if (response.status !== 200) throw new Error(`the app answered ${response.status} to ${route}`);
+  if (response.status !== 200) throw new Error(`the app answered ${response.status} to ${route}${[302, 403].includes(response.status) ? ", which looks like a sign-in wall before it" : ""}`);
   return response.json();
 }
 

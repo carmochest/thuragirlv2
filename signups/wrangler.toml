@@ -5,6 +5,8 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 preview_urls = false
 
+# Two secrets, set in Cloudflare and only while a sign-in wall stands before the app: ACCESS_CLIENT_ID and
+# ACCESS_CLIENT_SECRET (README.md, "While the app is behind a sign-in wall").
 [vars]
 APP_URL = "https://app.thuragirl.com"
 

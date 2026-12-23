@@ -10,9 +10,9 @@ const NOW = new Date("2027-01-18T00:05:00.000Z");
 const APP = "https://app.example";
 
 /** Stands in for the app: checks every message as the app does, and gives as many places as it is told it has. */
-function app(db, { open = 20, servicesFirst = false, becomes = () => "taken" } = {}) {
+function app(db, { open = 20, picks = (waiting) => waiting, becomes = () => "taken" } = {}) {
   const it = {
-    open, servicesFirst, becomes, deliveries: [], questions: 0, status: 200, loseAnswer: false,
+    open, picks, becomes, deliveries: [], questions: 0, waiting: [], headers: [], status: 200, loseAnswer: false,
     async fetcher(url, init) {
       const { message } = JSON.parse(init.body);
       const [header, payload, signature] = message.split(".");
@@ -23,11 +23,18 @@ function app(db, { open = 20, servicesFirst = false, becomes = () => "taken" } =
       const said = JSON.parse(Buffer.from(payload, "base64url").toString());
       const route = url.slice(`${APP}/api/website/`.length);
       assert.deepEqual([said.iss, said.aud, said.iat, init.method, init.headers.Origin], ["thuragirl.com", `app/${route}`, NOW.getTime() / 1000, "POST", APP]);
+      it.headers.push(init.headers);
       if (it.status !== 200) return new Response("no", { status: it.status });
       if (route === "places") {
         assert.deepEqual(Object.keys(said), ["iss", "aud", "iat", "jti"]);
         it.questions += 1;
-        return Response.json({ open: it.open, servicesFirst: it.servicesFirst });
+        return Response.json({ open: it.open });
+      }
+      if (route === "next") {
+        assert.deepEqual(Object.keys(said), ["iss", "aud", "iat", "jti", "waiting"]);
+        it.waiting.push(said.waiting);
+        const picked = it.picks(said.waiting);
+        return Response.json({ next: Array.isArray(picked) ? picked.slice(0, Math.min(it.open, 20)).map((one) => one.entry) : picked });
       }
       it.deliveries.push({ id: said.jti, people: said.people });
       const entries = Object.fromEntries(said.people.map((one) => [one.entry, it.becomes(one)]));
@@ -89,18 +96,67 @@ test("twenty at a time at the most", async () => {
   assert.deepEqual(to.emails().map((one) => one.length), [20, 3]);
 });
 
-test("the first places: services or skipped only, FlowAccount and PEAK after the others, then sign-up order", async () => {
+test("who is next is for the app to say, and it is not told who anybody is", async () => {
   const db = d1();
-  const answers = { cafe: { biz_type: "food" }, peak: { biz_type: "services", app: "peak" }, flow: { app: "flowaccount" }, skipped: { vat: "no" }, first: { biz_type: "services", app: "excel" }, second: { biz_type: "services" } };
-  for (const [n, [who, said]] of Object.entries(answers).entries()) await signUp(db, early, `${who}@shop.co.th`, { at: day(n + 1), answers: said });
-  await signUp(db, early, "silent@shop.co.th", { at: day(9) });
-  const to = app(db, { open: 5, servicesFirst: true });
+  await signUp(db, early, "a@shop.co.th", { at: day(1), plan: "Pro", ref: "chet", answers: { biz: "Shop A", biz_type: "food", app: "excel", vat: "yes" } });
+  await signUp(db, early, "b@shop.co.th", { at: day(2) });
+  await signUp(db, early, "c@shop.co.th", { at: day(3), answers: { biz_type: "other" } });
+  const to = app(db, { open: 1, picks: (waiting) => waiting.filter((one) => one.biz_type === "other") });
   await go(db, to);
-  assert.deepEqual(to.emails(), [["first", "second", "skipped", "silent", "peak"].map((who) => `${who}@shop.co.th`)]);
-  // Open to everybody: by sign-up day alone.
-  Object.assign(to, { open: 5, servicesFirst: false });
+  assert.deepEqual(to.emails(), [["c@shop.co.th"]]);
+  const [first] = to.waiting;
+  assert.deepEqual(first.map(({ entry, ...told }) => told), [{ signed_up_at: day(1), biz_type: "food", app: "excel" }, { signed_up_at: day(2) }, { signed_up_at: day(3), biz_type: "other" }]);
+  assert.equal(to.deliveries[0].people[0].entry, first[2].entry);
+  // Nobody who waits is next yet: nobody is sent. And the next question has new IDs for the same people.
+  to.open = 5;
+  assert.equal(await go(db, to), "nobody who waits is next yet");
+  assert.equal(to.deliveries.length, 1);
+  const before = new Set(first.map((one) => one.entry));
+  assert.ok(to.waiting[1].length === 2 && to.waiting[1].every((one) => !before.has(one.entry)));
+});
+
+test("the app is asked about a thousand people at the most, the longest standing", async () => {
+  const db = d1();
+  await signUp(db, early, "last@shop.co.th", { at: day(9) });
+  await db.batch(Array.from({ length: 1000 }, (_, n) => db.prepare("INSERT INTO early_access (email, signed_up_at) VALUES (?1, ?2)").bind(`p${n}@shop.co.th`, day(1))));
+  const to = app(db, { picks: () => [] });
   await go(db, to);
-  assert.deepEqual(to.emails()[1], ["cafe@shop.co.th", "flow@shop.co.th"]);
+  assert.deepEqual([to.waiting[0].length, to.waiting[0].some((one) => one.signed_up_at === day(9))], [1000, false]);
+});
+
+test("an answer about who is next that makes no sense sends nobody", async () => {
+  const db = d1();
+  for (const [n, who] of ["a", "b"].entries()) await signUp(db, early, `${who}@shop.co.th`, { at: day(n + 1) });
+  const to = app(db);
+  const answers = [() => "all", () => undefined, () => [{ entry: "somebody-else" }]];
+  for (const picks of answers) {
+    to.picks = picks;
+    await assert.rejects(go(db, to), /who is next cannot be read/);
+  }
+  // More than there are places.
+  to.picks = (waiting) => waiting;
+  const more = { fetcher: async (url, init) => (url.endsWith("/places") ? Response.json({ open: 1 }) : to.fetcher(url, init)) };
+  await assert.rejects(go(db, more), /who is next cannot be read/);
+  assert.deepEqual([to.deliveries.length, await states(db)], [0, {}]);
+});
+
+test("a sign-in wall before the app: the token goes along when it is whole, and a wall that stays shut is a failure", async () => {
+  const db = d1();
+  await signUp(db, early, "a@shop.co.th", { at: day(1) });
+  const token = { "CF-Access-Client-Id": "one.access", "CF-Access-Client-Secret": "two" };
+  const sent = async (access) => {
+    const to = app(db, { open: 0 });
+    await run({ db, appUrl: APP, access, fetcher: to.fetcher, now: () => NOW });
+    return Object.fromEntries(Object.entries(to.headers[0]).filter(([name]) => name.startsWith("CF-")));
+  };
+  assert.deepEqual(await sent({ id: "one.access", secret: "two" }), token);
+  for (const access of [undefined, {}, { id: "one.access" }, { secret: "two" }]) assert.deepEqual(await sent(access), {});
+  const to = app(db);
+  for (const status of [302, 403]) {
+    to.status = status;
+    await assert.rejects(go(db, to), /sign-in wall/);
+  }
+  assert.deepEqual(await states(db), {});
 });
 
 test("a company too big for the plans on sale is never sent", async () => {
@@ -108,11 +164,10 @@ test("a company too big for the plans on sale is never sent", async () => {
   await signUp(db, early, "staff@big.co.th", { at: day(1), answers: { biz_type: "services", staff: "51to200" } });
   await signUp(db, early, "sales@big.co.th", { at: day(2), answers: { biz_type: "services", turnover: "gt100m" } });
   await signUp(db, early, "small@shop.co.th", { at: day(3), answers: { biz_type: "services", staff: "1" } });
-  for (const servicesFirst of [true, false]) {
-    const to = app(db, { servicesFirst });
-    await go(db, to);
-    assert.ok(!to.emails().flat().some((email) => email.endsWith("@big.co.th")));
-  }
+  const to = app(db);
+  await go(db, to);
+  // Not even named in the question.
+  assert.deepEqual([to.waiting[0].length, to.emails()], [1, [["small@shop.co.th"]]]);
   assert.deepEqual(await states(db), { "small@shop.co.th": "taken" });
 });
 
@@ -213,7 +268,7 @@ test("an older table without the later columns still works", async () => {
   const db = d1();
   await db.prepare("CREATE TABLE early_access (email TEXT PRIMARY KEY, signed_up_at TEXT NOT NULL)").run();
   await db.prepare("INSERT INTO early_access VALUES ('a@shop.co.th', '2026-12-01T03:00:00.000Z')").run();
-  const to = app(db, { servicesFirst: true });
+  const to = app(db);
   await go(db, to);
   assert.deepEqual(to.emails(), [["a@shop.co.th"]]);
 });

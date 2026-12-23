@@ -24,11 +24,11 @@ export async function newKeyPair() {
   };
 }
 
-/** Sign what is said to the app. `purpose` is "app/places" or "app/sign-ups", `id` the delivery's own ID. */
-export async function signedMessage(privateKey, purpose, id, now, people) {
+/** Sign what is said to the app. `purpose` is "app/places", "app/next" or "app/sign-ups", `id` the message's own ID, `more` what it carries. */
+export async function signedMessage(privateKey, purpose, id, now, more = {}) {
   const key = await crypto.subtle.importKey("pkcs8", bytesOf(privateKey), CURVE, false, ["sign"]);
   const claims = { iss: "thuragirl.com", aud: purpose, iat: Math.floor(now.getTime() / 1000), jti: id };
-  const text = `${part({ alg: "ES256", typ: "JWT" })}.${part(people === undefined ? claims : { ...claims, people })}`;
+  const text = `${part({ alg: "ES256", typ: "JWT" })}.${part({ ...claims, ...more })}`;
   const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(text));
   return `${text}.${base64url(new Uint8Array(signature))}`;
 }
