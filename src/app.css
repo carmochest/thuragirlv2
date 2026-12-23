@@ -857,6 +857,9 @@
   .fp-ok{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}
   .fp-ok b{font:700 16px var(--font-display);color:var(--m-ink)}
   .del-l{margin:4px 0 12px;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--m-ink)}
+  .del-h{margin:14px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--m-mute)}
+  .del-when{margin:2px 0 12px;font-size:14px;color:var(--m-ink)}
+  .del-when.tbd{padding:8px 12px;border-radius:12px;border:1.5px dashed var(--m-line);color:var(--m-mute)}
   .pill.inkb{background:var(--m-ink);color:var(--m-surface)}
   .pill.inkb:disabled{opacity:.35}
   .pill.danger-out{box-shadow:inset 0 0 0 1.5px var(--m-line)}

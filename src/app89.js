@@ -37,29 +37,55 @@ function newPass(acc, onDone){
   b.appendChild(foot(btn("pill soft", L("Cancel", "ยกเลิก"), closeGS), save2)); sync();
 }
 
-/* ── delete my account (PDPA right to erasure) ── */
+/* ── delete my account (PDPA right to erasure) ──
+   Rule (Chet, 23 Dec 2026): a sole owner is never made to hand the company over first. They close everything in
+   one flow: the company on ThuraGirl, its plan and their sign-in. Where another owner stays, only the sign-in goes.
+   The mock has one owner per company, so it shows the sole-owner case. DEL_WAIT is a placeholder: not decided yet. */
+var DEL_WAIT = null; /* null = not decided; 0 = at once; n = days */
+function delCo(u){ return (u.company && u.company.name) || L("your company", "กิจการของคุณ"); }
+function delCopy(u){
+  var copy = JSON.parse(JSON.stringify(u)); delete copy.salt; delete copy.hash;
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" })); a.download = "thuragirl-" + today() + ".json"; document.body.appendChild(a); a.click(); a.remove();
+}
 function deleteCard(u, root){
   var c = card(L("Delete my account", "ลบบัญชีของฉัน"));
-  c.appendChild(el("p", "st-p", L("This removes your sign-in, your companies' books, files and settings from ThuraGirl. Filed tax records we must keep by law are kept for 5 years, then deleted.", "ลบการเข้าสู่ระบบ บัญชี ไฟล์ และการตั้งค่าของบริษัทคุณออกจากธุระเกิร์ล เอกสารภาษีที่ยื่นแล้วซึ่งกฎหมายกำหนดให้เก็บ จะเก็บไว้ 5 ปีแล้วลบ")));
+  c.appendChild(el("p", "st-p", L("Deletes your sign-in. You are the only owner, so " + delCo(u) + " closes on ThuraGirl too. Books and filed papers the law makes us keep are kept for 5 years, then deleted.", "ลบการเข้าสู่ระบบของคุณ คุณเป็นเจ้าของคนเดียว " + delCo(u) + " จึงปิดการใช้งานบนธุระเกิร์ลไปด้วย บัญชีและเอกสารที่ยื่นแล้วซึ่งกฎหมายกำหนดให้เก็บ จะเก็บไว้ 5 ปีแล้วลบค่ะ")));
   c.appendChild(btn("pill soft danger-out", L("Delete my account", "ลบบัญชีของฉัน"), function(){ openDelete(u); }));
   root.appendChild(c);
 }
 function openDelete(u){
-  var b = openGS(L("Account", "บัญชี"), L("Delete your account?", "ลบบัญชีของคุณ?"), L("This can't be undone.", "ย้อนกลับไม่ได้"));
-  var ul = el("ul", "del-l");
-  [L("Your sign-in, passkeys and two-step codes", "การเข้าสู่ระบบ พาสคีย์ และรหัสสองขั้นตอน"), L("Bank lines, invoices, bills and receipts", "รายการเดินบัญชี ใบแจ้งหนี้ บิล และใบเสร็จ"), L("Team, payroll and settings", "ทีม เงินเดือน และการตั้งค่า"), L("Any plan ends at once, with no further charge", "แพ็กเกจจะสิ้นสุดทันที ไม่มีการเรียกเก็บเงินเพิ่ม")].forEach(function(t){ ul.appendChild(el("li", "", t)); });
-  b.appendChild(ul);
-  b.appendChild(el("p", "st-p", L("Want a copy first? Use Download a copy in Settings, Files.", "ต้องการสำเนาก่อนไหม ใช้ปุ่มดาวน์โหลดสำเนาในการตั้งค่า หัวข้อไฟล์")));
+  var co = delCo(u), n = (u.invites || []).length;
+  var b = openGS(L("Account", "บัญชี"), L("Delete your account?", "ลบบัญชีของคุณ?"), L("This also closes " + co + " on ThuraGirl.", "และปิด " + co + " ด้วยค่ะ"));
+  function group(title, items){
+    b.appendChild(el("h4", "del-h", title)); var ul = el("ul", "del-l");
+    items.forEach(function(t){ ul.appendChild(el("li", "", t)); }); b.appendChild(ul);
+  }
+  group(L("What goes", "สิ่งที่จะหายไป"), [
+    L("Your sign-in, passkeys and two-step codes", "การเข้าสู่ระบบ พาสคีย์ และรหัสสองขั้นตอน"),
+    n ? L(co + " closes for everyone: " + n + (n === 1 ? " other person loses" : " other people lose") + " access", co + " ปิดสำหรับทุกคน อีก " + n + " คนจะเข้าใช้งานไม่ได้") : L(co + " closes on ThuraGirl", co + " ปิดการใช้งานบนธุระเกิร์ล"),
+    L("The plan ends, with no further charge", "แพ็กเกจสิ้นสุด ไม่มีการเรียกเก็บเงินเพิ่ม"),
+    L("Your name, email and phone are removed", "ลบชื่อ อีเมล และเบอร์โทรของคุณ")
+  ]);
+  group(L("What is kept", "สิ่งที่ยังเก็บไว้"), [
+    L("Books and filed papers, for the 5 years the law requires. Nobody can open them, and then they are deleted.", "บัญชีและเอกสารที่ยื่นแล้ว เก็บไว้ 5 ปีตามที่กฎหมายกำหนด ไม่มีใครเปิดดูได้ และลบเมื่อครบกำหนดค่ะ")
+  ]);
+  var when = el("p", "del-when");
+  when.appendChild(el("b", "", L("When: ", "เมื่อไร: ")));
+  when.appendChild(document.createTextNode(DEL_WAIT == null ? L("waiting time to be decided", "ระยะเวลารอยังไม่ได้กำหนด") : DEL_WAIT === 0 ? L("right away. This can't be undone.", "ทันที และย้อนกลับไม่ได้ค่ะ") : L("in " + DEL_WAIT + " days. Until then you can sign in and cancel.", "ใน " + DEL_WAIT + " วัน ระหว่างนี้เข้าสู่ระบบมายกเลิกได้ค่ะ")));
+  if (DEL_WAIT == null) when.classList.add("tbd");
+  b.appendChild(when);
+  var dl = el("div", "chips"); dl.appendChild(btn("pill soft act", L("Download your books first", "ดาวน์โหลดบัญชีเก็บไว้ก่อน"), function(){ delCopy(u); })); b.appendChild(dl);
+  b.appendChild(el("p", "st-p", L("Want " + co + " to carry on? Make someone else an owner first, in People with access. Then only your sign-in is deleted.", "อยากให้ " + co + " ใช้งานต่อไหม เพิ่มเจ้าของอีกคนก่อนได้ที่ ผู้มีสิทธิ์เข้าถึง แล้วจะลบเฉพาะการเข้าสู่ระบบของคุณค่ะ")));
   var typed = "", word = L("DELETE", "ลบ");
   var f = fld(L("Type " + word + " to confirm", "พิมพ์คำว่า " + word + " เพื่อยืนยัน"), "", { ph: word, on: function(v){ typed = v; del.disabled = typed.trim().toUpperCase() !== word; } });
   b.appendChild(f);
-  var del = btn("pill inkb", L("Delete my account", "ลบบัญชีของฉัน"), function(){
+  var del = btn("pill inkb", L("Delete and close", "ลบและปิด"), function(){
     delete db.users[u.email]; db.session = ""; save(); closeGS();
     toast(L("Your account is deleted.", "ลบบัญชีของคุณแล้ว")); setTimeout(function(){ location.href = "../signup/"; }, 900);
   });
   del.disabled = true;
   b.appendChild(foot(btn("pill soft", L("Keep my account", "เก็บบัญชีไว้"), closeGS), del));
-  b.appendChild(el("p", "tnote", L("Test build: this clears the account from this browser. The live app also deletes it from ThuraGirl's servers and emails you a confirmation.", "เวอร์ชันทดสอบ: ลบบัญชีออกจากเบราว์เซอร์นี้ ระบบจริงจะลบออกจากเซิร์ฟเวอร์ของธุระเกิร์ล และส่งอีเมลยืนยันให้")));
+  b.appendChild(el("p", "tnote", L("Test build: this clears the account from this browser. The live app asks you to confirm it is you, deletes it from ThuraGirl's servers and emails you a confirmation.", "เวอร์ชันทดสอบ: ลบบัญชีออกจากเบราว์เซอร์นี้ ระบบจริงจะให้ยืนยันตัวตน ลบออกจากเซิร์ฟเวอร์ของธุระเกิร์ล และส่งอีเมลยืนยันให้")));
 }
 
 /* ── demo: /dashboard/#/demo opens a ready-made restaurant with sample books, no sign-up ── */
