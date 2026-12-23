@@ -76,7 +76,7 @@ Our own database, files and backups are in Thailand. Some providers above proces
 |---|---|
 | Accounting records, tax registers, filings and supporting documents | 5 years after the end of the fiscal year (7 if you ask, or if an authority orders it), as Thai accounting and tax law requires |
 | Uploads that never became an entry | 180 days |
-| Chat conversations with the assistant, and support conversations on LINE and by email | 2 years, or until you delete your account |
+| Chat conversations with the assistant, and support conversations on LINE and by email | 2 years, or until you delete your account, whichever comes first |
 | Records of what we send to AI and its answers, with numbers replaced (for receipts and bills read as files, only the file's reference and size) | 90 days |
 | Security logs and personal data access logs | 2 years |
 | Identity check result | While the company is a client. Didit's session data is deleted when the account is deleted. |
