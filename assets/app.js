@@ -3039,8 +3039,8 @@ function tfaLogin(acc, done){
 }
 
 /* plan and billing: the page is ready; payments go through Beam once Surf's backend is live */
-var PLANS = [["standard", "Standard", 1999, ["200 documents a month", "500 bank and platform lines, 300 chat messages", "3 sign-ins, payroll for up to 10 staff", "VAT, withholding tax and social security every month"]],
-  ["pro", "Pro", 3999, ["1,000 documents a month", "3,000 bank and platform lines, 1,500 chat messages", "10 sign-ins, payroll for up to 50 staff", "Everything in Standard, with higher limits"]]];
+var PLANS = [["standard", "Standard", 1999, ["200 documents a month", "500 transactions a month", "Payroll for all your staff", "VAT, withholding tax and social security every month"]],
+  ["pro", "Pro", 3999, ["1,000 documents a month", "3,000 transactions a month", "Payroll for all your staff", "Everything in Standard, with more documents and transactions"]]];
 function billingCard(u, root){
   var c = card("Your plan"), trialEnd = addDays(iso(new Date(u.created || Date.now())), 14), cur = u.plan || "";
   c.appendChild(el("p", "st-p", cur ? "You're on " + PLANS.filter(function(p){ return p[0] === cur; })[0][1] + (u.planPending ? ". Payment is waiting for checkout." : ".") : "Free trial until " + niceY(trialEnd) + ". Pick a plan whenever you're ready; nothing is charged until the trial ends."));
@@ -3054,7 +3054,7 @@ function billingCard(u, root){
     g.appendChild(b);
   });
   c.appendChild(g);
-  c.appendChild(el("p", "tnote", "Prices in baht, before VAT. Pay yearly and get 2 months free."));
+  c.appendChild(el("p", "tnote", "Prices in baht, before VAT. Pay yearly and get 2 months free. Document and transaction numbers are approximate."));
   root.appendChild(c);
   var pm = card("Payment and receipts");
   pm.appendChild(el("p", "st-p", u.planPending ? "Checkout is ready to open on Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl." : "Pay by card or PromptPay through Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl."));
@@ -3257,7 +3257,7 @@ var TH = {
   "Your plan": "แพ็กเกจของคุณ", "Standard": "Standard", "Pro": "Pro", "Most popular": "ยอดนิยม", "Choose Standard": "เลือก Standard", "Choose Pro": "เลือก Pro", "Switch to Pro": "เปลี่ยนเป็น Pro", "a month": "ต่อเดือน",
   "Bookkeeping, up to 150 documents a month": "ทำบัญชี สูงสุด 150 เอกสารต่อเดือน", "VAT, withholding tax and social security prepared every month": "เตรียม VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "Chat and LINE, unlimited": "แชตและ LINE ไม่จำกัด",
   "Year-end closing with the auditor": "ปิดงบสิ้นปีกับผู้สอบบัญชี", "Everything in Standard, unlimited documents": "ทุกอย่างใน Standard เอกสารไม่จำกัด", "Payroll and more than one company": "เงินเดือน และดูแลได้มากกว่าหนึ่งบริษัท",
-  "200 documents a month": "เอกสาร 200 รายการต่อเดือน", "500 bank and platform lines, 300 chat messages": "รายการธนาคารและแพลตฟอร์ม 500 รายการ แชท 300 ข้อความ", "3 sign-ins, payroll for up to 10 staff": "ผู้ใช้ 3 คน เงินเดือนพนักงานสูงสุด 10 คน", "VAT, withholding tax and social security every month": "VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "1,000 documents a month": "เอกสาร 1,000 รายการต่อเดือน", "3,000 bank and platform lines, 1,500 chat messages": "รายการธนาคารและแพลตฟอร์ม 3,000 รายการ แชท 1,500 ข้อความ", "10 sign-ins, payroll for up to 50 staff": "ผู้ใช้ 10 คน เงินเดือนพนักงานสูงสุด 50 คน", "Everything in Standard, with higher limits": "ทุกอย่างใน Standard พร้อมโควตาที่สูงกว่า", "Prices in baht, before VAT. Pay yearly and get 2 months free.": "ราคาเป็นบาท ยังไม่รวม VAT จ่ายรายปีรับฟรี 2 เดือน", "Company registration included": "รวมบริการจดทะเบียนบริษัท", "Prices are launch prices in baht, VAT included. Early customers keep them.": "ราคาเปิดตัวเป็นเงินบาท รวม VAT แล้ว ลูกค้ากลุ่มแรกได้ราคานี้ตลอด",
+  "200 documents a month": "เอกสาร 200 รายการต่อเดือน", "500 transactions a month": "รายการเงินเข้าออก 500 รายการต่อเดือน", "Payroll for all your staff": "ทำเงินเดือนให้พนักงานทุกคน", "VAT, withholding tax and social security every month": "VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "1,000 documents a month": "เอกสาร 1,000 รายการต่อเดือน", "3,000 transactions a month": "รายการเงินเข้าออก 3,000 รายการต่อเดือน", "Everything in Standard, with more documents and transactions": "ทุกอย่างใน Standard รองรับเอกสารและรายการได้มากกว่า", "Prices in baht, before VAT. Pay yearly and get 2 months free. Document and transaction numbers are approximate.": "ราคาเป็นบาท ยังไม่รวม VAT จ่ายรายปีรับฟรี 2 เดือน จำนวนเอกสารและรายการเงินเข้าออกเป็นตัวเลขโดยประมาณ", "Company registration included": "รวมบริการจดทะเบียนบริษัท", "Prices are launch prices in baht, VAT included. Early customers keep them.": "ราคาเปิดตัวเป็นเงินบาท รวม VAT แล้ว ลูกค้ากลุ่มแรกได้ราคานี้ตลอด",
   "Payment and receipts": "การชำระเงินและใบเสร็จ", "Pay by card or PromptPay through Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl.": "จ่ายด้วยบัตรหรือพร้อมเพย์ผ่าน Beam พาร์ตเนอร์รับชำระเงินของธุระเกิร์ล ข้อมูลบัตรกรอกบนหน้าของ Beam ไม่ผ่านธุระเกิร์ล",
   "Continue to payment": "ไปที่การชำระเงิน", "Next you go to Beam's secure checkout to pay by card or PromptPay. Your plan starts as soon as Beam confirms the payment, and renews every month until you cancel.": "ขั้นต่อไปคุณจะไปหน้าชำระเงินที่ปลอดภัยของ Beam จ่ายด้วยบัตรหรือพร้อมเพย์ แพ็กเกจเริ่มทันทีที่ Beam ยืนยันการชำระ และต่ออายุทุกเดือนจนกว่าคุณจะยกเลิก",
   "Test build: Beam checkout is not connected yet, so this only records your choice.": "เวอร์ชันทดสอบ: ยังไม่ได้เชื่อมหน้าชำระเงิน Beam ตอนนี้จึงบันทึกแค่ตัวเลือกของคุณ",
