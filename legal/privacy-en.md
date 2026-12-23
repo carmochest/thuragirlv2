@@ -38,7 +38,7 @@ Privacy contact (data protection officer function): privacy@thuragirl.com
 | Read documents and answer questions with AI, using providers outside Thailand | Consent (s. 19, s. 28), asked for before the first AI use |
 | Keep the Service secure, prevent fraud, log access to personal data | Legitimate interest (s. 24(5)) and legal obligation |
 | Improve our rules and checks from corrections made in review, and measure how the Service is used | Legitimate interest; where possible we use de-identified data |
-| Send your invitation and one reminder by email, and get your set-up ready, if you signed up for early access | Consent, which you can withdraw at any time |
+| Tell you when ThuraGirl opens and get your set-up ready, if you signed up for early access | Consent, which you can withdraw at any time |
 | Tell you about new features and offers | Legitimate interest for existing customers about similar services; consent otherwise. You can opt out at any time. |
 
 If you do not give data we need under the contract (for example, your email), we cannot open an account. If you refuse AI consent, you can still enter records by hand. If you refuse the identity check, features that need it (company registration, some promotions) are not available.
@@ -81,7 +81,7 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Security logs and personal data access logs | 2 years |
 | Identity check result | While the company is a client. Didit's session data is deleted when the account is deleted. |
 | Data after a trial or plan ends without payment | 90 days, then deleted except records the law requires us to keep |
-| Early access sign-ups | Until we invite you to the app or you ask us to remove them, and never more than 12 months |
+| Early access sign-ups | Until you join the app, or 30 days after your invitation expires if you don't join, or until you ask us to remove them, and never more than 12 months |
 | Pilot invitations | We use your email to send your invitation and one reminder. If you don't join, we delete your email 30 days after the invitation expires |
 | Early access sign-up attempts: a count kept against a one-way fingerprint of the hour and your network address, to limit repeated tries. The address itself is not stored | Removed after the hour |
 | Backups | Up to 12 months, then they expire |
