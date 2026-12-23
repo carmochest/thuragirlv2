@@ -4128,8 +4128,8 @@ function newPass(acc, onDone){
 /* ── delete my account (PDPA right to erasure) ──
    Rule (Chet, 23 Dec 2026): a sole owner is never made to hand the company over first. They close everything in
    one flow: the company on ThuraGirl, its plan and their sign-in. Where another owner stays, only the sign-in goes.
-   The mock has one owner per company, so it shows the sole-owner case. DEL_WAIT is a placeholder: not decided yet. */
-var DEL_WAIT = null; /* null = not decided; 0 = at once; n = days */
+   The mock has one owner per company, so it shows the sole-owner case. */
+var DEL_WAIT = 7; /* Chet, 23 Dec 2026: gone after 7 days. null = not decided; 0 = at once; n = days */
 function delCo(u){ return (u.company && u.company.name) || L("your company", "กิจการของคุณ"); }
 function delCopy(u){
   var copy = JSON.parse(JSON.stringify(u)); delete copy.salt; delete copy.hash;
@@ -4146,11 +4146,11 @@ function openDelete(u){
   var b = openGS(L("Account", "บัญชี"), L("Delete your account?", "ลบบัญชีของคุณ?"), L(co + " closes too.", co + " จะปิดไปด้วยค่ะ"));
   var ul = el("ul", "del-l");
   [
-    n ? L("You and your team can no longer sign in.", "คุณและทีมจะเข้าสู่ระบบไม่ได้อีก") : L("You can no longer sign in.", "คุณจะเข้าสู่ระบบไม่ได้อีก"),
+    DEL_WAIT == null ? L("When: to be decided", "เมื่อไร: ยังไม่ได้กำหนด") : DEL_WAIT === 0 ? L("Your account is deleted right away. This can't be undone.", "ลบบัญชีทันที และย้อนกลับไม่ได้ค่ะ") : L("Your account is deleted in " + DEL_WAIT + " days. Until then, sign in to cancel.", "บัญชีจะถูกลบใน " + DEL_WAIT + " วัน ระหว่างนี้เข้าสู่ระบบมายกเลิกได้"),
+    n ? L("Your team can no longer sign in.", "ทีมของคุณจะเข้าสู่ระบบไม่ได้อีก") : null,
     L("Your plan ends. No more charges.", "แพ็กเกจสิ้นสุด ไม่มีค่าใช้จ่ายอีก"),
-    L("We keep your books for 5 years, as the law requires, then delete them.", "เราเก็บบัญชีของคุณไว้ 5 ปีตามกฎหมาย แล้วลบให้ค่ะ"),
-    DEL_WAIT == null ? L("When: to be decided", "เมื่อไร: ยังไม่ได้กำหนด") : DEL_WAIT === 0 ? L("It happens right away and can't be undone.", "มีผลทันที และย้อนกลับไม่ได้ค่ะ") : L("It happens in " + DEL_WAIT + " days. Until then you can cancel.", "มีผลใน " + DEL_WAIT + " วัน ระหว่างนี้ยกเลิกได้ค่ะ")
-  ].forEach(function(t, i){ var li = el("li", "", t); if (i === 3 && DEL_WAIT == null) li.className = "tbd"; ul.appendChild(li); });
+    L("By law, your records stay locked away for 5 years. Then they're erased.", "ตามกฎหมาย เอกสารบัญชีของคุณจะถูกเก็บล็อกไว้ 5 ปี แล้วจึงลบค่ะ")
+  ].forEach(function(t, i){ if (!t) return; var li = el("li", "", t); if (i === 0 && DEL_WAIT == null) li.className = "tbd"; ul.appendChild(li); });
   b.appendChild(ul);
   var dl = el("div", "chips"); dl.appendChild(btn("pill soft act", L("Download your books first", "ดาวน์โหลดบัญชีเก็บไว้ก่อน"), function(){ delCopy(u); })); b.appendChild(dl);
   var typed = "", word = L("DELETE", "ลบ");
