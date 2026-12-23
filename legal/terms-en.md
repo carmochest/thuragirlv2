@@ -44,10 +44,10 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 
 ## 5. Plans, prices and payment
 
-- **Plans.** Standard ฿1,999 a month and Pro ฿3,999 a month, before 7% VAT. Both have every feature, chat included, with no limit on bank lines, sign-ins or staff on payroll. They differ only in how many documents are included each month: about 200 documents on Standard and about 1,000 on Pro. These numbers are approximate, and we tell you before a top-up is added.
+- **Plans.** Standard ฿1,999 a month and Pro ฿3,999 a month, before 7% VAT. Both have every feature, chat included, with no limit on bank lines, sign-ins or staff on payroll. They differ only in how many documents are included each month: about 200 documents on Standard and about 1,000 on Pro. These numbers are approximate, and we ask you before adding a top-up.
 - **Annual plan.** Pay for 10 months and get 12: ฿19,990 Standard or ฿39,990 Pro a year, before VAT, charged once in advance.
 - **Payment.** We charge by card or PromptPay through our payment provider, Beam. Plans renew automatically at the end of each period, and we charge the saved payment method. We issue a tax invoice for every charge. Plans are paid on the website, not through Apple or Google.
-- **Going over a limit.** Bookkeeping never stops at a limit: documents over the limit are still booked, and a top-up of ฿800 for each extra 200 documents is added to your next invoice. The top-up price is before VAT. If you go over a limit in two months in a row, we will tell you and move you to the next plan up from the following period unless you reduce your usage.
+- **Going over a limit.** Bookkeeping never stops at a limit: documents over the limit are still booked, and we ask you before adding a top-up of ฿800 for each extra 200 documents. The top-up price is before VAT. If you go over a limit in two months in a row, we will tell you and move you to the next plan up from the following period unless you reduce your usage.
 - **Fair use of chat.** Chat is included for running your company. If it is used far beyond that, for example by automated messages, we may slow it down for a while. We never charge extra for chat.
 - **Price changes.** We will tell you at least 30 days before a price change takes effect. It applies from your next renewal. If you do not agree, you can cancel before then.
 - **Failed payment.** We retry a failed charge on days 1, 3 and 7 and tell you each time. If it is still unpaid after 14 days, your account becomes read-only until you pay. Your data is kept.
