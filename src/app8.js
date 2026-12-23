@@ -340,8 +340,8 @@ function tfaLogin(acc, done){
 }
 
 /* plan and billing: the page is ready; payments go through Beam once Surf's backend is live */
-var PLANS = [["standard", "Standard", 1999, ["About 200 documents a month", "Payroll for all your staff", "VAT, withholding tax and social security every month"]],
-  ["pro", "Pro", 3999, ["About 1,000 documents a month", "Payroll for all your staff", "Everything in Standard, with more documents"]]];
+var PLANS = [["standard", "Standard", 1999, ["200 documents a month", "500 transactions a month", "Payroll for all your staff", "VAT, withholding tax and social security every month"]],
+  ["pro", "Pro", 3999, ["1,000 documents a month", "3,000 transactions a month", "Payroll for all your staff", "Everything in Standard, with more documents and transactions"]]];
 function billingCard(u, root){
   var c = card("Your plan"), trialEnd = addDays(iso(new Date(u.created || Date.now())), 14), cur = u.plan || "";
   c.appendChild(el("p", "st-p", cur ? "You're on " + PLANS.filter(function(p){ return p[0] === cur; })[0][1] + (u.planPending ? ". Payment is waiting for checkout." : ".") : "Free trial until " + niceY(trialEnd) + ". Pick a plan whenever you're ready; nothing is charged until the trial ends."));
@@ -355,7 +355,7 @@ function billingCard(u, root){
     g.appendChild(b);
   });
   c.appendChild(g);
-  c.appendChild(el("p", "tnote", "Prices in baht, before VAT. Pay yearly and get 2 months free."));
+  c.appendChild(el("p", "tnote", "Prices in baht, before VAT. Pay yearly and get 2 months free. Document and transaction numbers are approximate."));
   root.appendChild(c);
   var pm = card("Payment and receipts");
   pm.appendChild(el("p", "st-p", u.planPending ? "Checkout is ready to open on Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl." : "Pay by card or PromptPay through Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl."));
