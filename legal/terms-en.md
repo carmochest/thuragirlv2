@@ -33,7 +33,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - AI can make mistakes. It may misread a document or misunderstand a question. Every AI result is checked by rules and, until automatic posting has been earned for a document type, by a person.
 - The AI assistant answers questions about your own books and applies Thai tax rules from our written rule set, the same rules used to keep your books. It does not give legal advice or advice outside your business's books. When a question needs a government office, another company or a judgement our rules do not cover, we pass it to our team and tell you when you will hear back.
 - Automatic posting is turned on gradually, per company and per document type, only after a track record of correct results, and is always sampled in review. You can ask for it to be turned off.
-- Before we first use AI on your documents we ask for your consent, because it sends data to AI providers outside Thailand: text with ID and account numbers replaced, and photos or PDFs of your receipts and bills in full (see our Privacy Policy). If you do not consent, you can still enter records by hand.
+- Before we first use AI on your documents we ask for your consent, because it sends data to AI providers outside Thailand: text with ID and account numbers replaced, and photos or PDFs of your receipts, bills and bank statements in full (see our Privacy Policy). If you do not consent, you can still enter records by hand.
 
 ## 4. Your account and who can use it
 
@@ -50,7 +50,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - **Going over.** Bookkeeping never stops. Going over on transactions costs nothing. If you go well over on documents, we ask you before adding a top-up of ฿800 for each extra 200 documents, before VAT. If it happens two months in a row, we may suggest the bigger plan. We never move you to it without your yes.
 - **Fair use of chat.** Chat is included for running your company. If it is used far beyond that, for example by automated messages, we may slow it down for a while. We never charge extra for chat.
 - **Price changes.** We will tell you at least 30 days before a price change takes effect. It applies from your next renewal. If you do not agree, you can cancel before then.
-- **Failed payment.** We retry a failed charge on days 1, 3 and 7 and tell you each time. If it is still unpaid after 14 days, your account becomes read-only until you pay. Your data is kept.
+- **Failed payment.** We retry a failed charge on days 1, 3 and 7 and tell you each time. If it is still unpaid after 14 days, your account becomes view-only until you pay. You can still view and export your data for 12 months; after that it is deleted, except records the law requires us to keep.
 
 ## 6. Free trial, promotions and credits
 
