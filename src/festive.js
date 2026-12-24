@@ -64,7 +64,7 @@
     var imgs = document.querySelectorAll('header a.logo > img[src*="logo-day."],header a.logo > img[src*="logo-night."]');
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i], wrap = document.createElement("span"), svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
-      wrap.className = "tgf-logo"; img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      wrap.className = ("tgf-logo " + img.className).trim(); img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
       svg.setAttribute("class", "tg tgf"); svg.setAttribute("viewBox", "7 4 50 52"); svg.setAttribute("aria-hidden", "true");
       use.setAttribute("href", "#tg-f"); svg.appendChild(use); wrap.appendChild(svg);
     }
