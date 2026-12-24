@@ -33,7 +33,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - AI can make mistakes. It may misread a document or misunderstand a question. Every AI result is checked by rules and, until automatic posting has been earned for a document type, by a person.
 - The AI assistant answers questions about your own books and applies Thai tax rules from our written rule set, the same rules used to keep your books. It does not give legal advice or advice outside your business's books. When a question needs a government office, another company or a judgement our rules do not cover, we pass it to our team and tell you when you will hear back.
 - Automatic posting is turned on gradually, per company and per document type, only after a track record of correct results, and is always sampled in review. You can ask for it to be turned off.
-- Before we first use AI on your documents we ask for your consent, because it sends data to AI providers outside Thailand: text with ID and account numbers replaced, and photos or PDFs of your receipts, bills and bank statements in full (see our Privacy Policy). If you do not consent, you can still enter records by hand.
+- Before we first use AI on your documents we ask for your consent, because it sends data to AI providers outside Thailand: text with ID and account numbers replaced, and photos or PDFs of your receipts and bills, and of bank statements our own software cannot read, in full (see our Privacy Policy). If you do not consent, you can still enter records by hand.
 
 ## 4. Your account and who can use it
 
