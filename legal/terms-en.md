@@ -80,7 +80,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 
 ## 9. Keeping and exporting your records
 
-- You can download your books, reports and documents at any time while your account is active; for 90 days after you cancel; and for 12 months after your account becomes view-only because a payment was not made (section 6).
+- You can download your books, reports and documents at any time while your account is active; for 90 days after you cancel; and for 12 months after your account becomes view-only because a payment failed (section 6).
 - Thai law requires accounting records and supporting documents to be kept for at least 5 years (longer if an authority orders it). By default we keep posted records and evidence for 5 years after the end of the fiscal year, and we lock them so they cannot be changed or deleted in that time. You can ask for 7 years.
 - If you delete your account, we remove your sign-in and personal data, and keep accounting records only for the legal period.
 

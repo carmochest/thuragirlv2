@@ -80,7 +80,8 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Records of what we send to AI and its answers, with numbers replaced (for receipts, bills and bank statements read as files, only the file's reference and size) | 90 days |
 | Security logs and personal data access logs | 2 years |
 | Identity check result | While the company is a client. Didit's session data is deleted when the account is deleted. |
-| Data after a trial or plan ends without payment | 12 months (view-only, and you can export it), then deleted except records the law requires us to keep |
+| Data after a trial ends without payment | 90 days, then deleted except records the law requires us to keep |
+| Data of an account that became view-only because a payment failed | 12 months (you can view and export it), then deleted except records the law requires us to keep |
 | Early access sign-ups | Until you join the app, or 30 days after your invitation expires if you don't join, or until you ask us to remove them, and never more than 12 months |
 | Pilot invitations | We use your email to send your invitation and one reminder. If you don't join, we delete your email 30 days after the invitation expires |
 | Early access sign-up attempts: a count kept against a one-way fingerprint of the hour and your network address, to limit repeated tries. The address itself is not stored | Removed after the hour |
