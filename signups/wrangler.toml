@@ -1,0 +1,24 @@
+# The Cloudflare Worker that sends sign-ups to the app. See README.md.
+name = "thuragirl-signups"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Two secrets, set in Cloudflare and only while a sign-in wall stands before the app: ACCESS_CLIENT_ID and
+# ACCESS_CLIENT_SECRET (README.md, "While the app is behind a sign-in wall").
+[vars]
+APP_URL = "https://app.thuragirl.com"
+
+# Five past every hour. The app sends its invitations at half past.
+[triggers]
+crons = ["5 * * * *"]
+
+[observability]
+enabled = true
+
+# The website's own database. Its ID is not a secret; without the right one Cloudflare refuses to deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "thuragirl-waitlist"
+database_id = "TO-BE-FILLED-IN"
