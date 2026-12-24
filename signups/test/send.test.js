@@ -64,7 +64,7 @@ test("a person goes with what the app prefills, and never with a name, a phone n
   const [{ people: [salon, quiet] }] = to.deliveries;
   const { entry, ...told } = salon;
   assert.match(entry, /^[0-9a-f-]{36}$/);
-  assert.deepEqual(told, { email: "salon@shop.co.th", signed_up_at: day(5), lang: "th", plan: "Pro", ref_code: "CHET", biz_type: "services", years: "gt3", vat: "yes", books: "me", app: "paper", company_name: "ร้านทำผม", answered_at: day(5) });
+  assert.deepEqual(told, { email: "salon@shop.co.th", signed_up_at: day(5), lang: "th", plan: "Pro", ref_code: "CHET", biz_type: "services", years: "gt3", vat: "yes", books: "me", app: "paper", staff: "2to10", company_name: "ร้านทำผม", answered_at: day(5) });
   assert.deepEqual({ ...quiet, entry: 0 }, { entry: 0, email: "quiet@shop.co.th", signed_up_at: day(6), lang: "en" });
   // Sent once: the next run has nobody.
   assert.equal(await go(db, to), "nobody is waiting");
@@ -102,14 +102,14 @@ test("twenty at a time at the most", async () => {
 
 test("who is next is for the app to say, and it is not told who anybody is", async () => {
   const db = d1();
-  await signUp(db, early, "a@shop.co.th", { at: day(1), plan: "Pro", ref: "chet", answers: { biz: "Shop A", biz_type: "food", app: "excel", vat: "yes" } });
+  await signUp(db, early, "a@shop.co.th", { at: day(1), plan: "Pro", ref: "chet", answers: { biz: "Shop A", biz_type: "food", app: "excel", vat: "yes", staff: "1", books: "firm", turnover: "1_8to10m" } });
   await signUp(db, early, "b@shop.co.th", { at: day(2) });
   await signUp(db, early, "c@shop.co.th", { at: day(3), answers: { biz_type: "other" } });
   const to = app(db, { open: 1, picks: (waiting) => waiting.filter((one) => one.biz_type === "other") });
   await go(db, to);
   assert.deepEqual(to.emails(), [["c@shop.co.th"]]);
   const [first] = to.waiting;
-  assert.deepEqual(first.map(({ entry, ...told }) => told), [{ signed_up_at: day(1), biz_type: "food", app: "excel" }, { signed_up_at: day(2) }, { signed_up_at: day(3), biz_type: "other" }]);
+  assert.deepEqual(first.map(({ entry, ...told }) => told), [{ signed_up_at: day(1), biz_type: "food", app: "excel", staff: "1", books: "firm" }, { signed_up_at: day(2) }, { signed_up_at: day(3), biz_type: "other" }]);
   assert.equal(to.deliveries[0].people[0].entry, first[2].entry);
   // Nobody who waits is next yet: nobody is sent. And the next question has new IDs for the same people.
   to.open = 5;

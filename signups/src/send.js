@@ -6,8 +6,8 @@
 //   2. Somebody who answered the questionnaire after they were sent is sent once more, so their answers arrive.
 //   3. The app is asked how many places are open. That question is about nobody. It also says whether the run before
 //      this one came to its end: Cloudflare may stop one halfway, and then nobody else would hear of it.
-//   4. When some are, the app is asked who is next. It hears when each person who waits signed up and two of their
-//      answers (WAITING), under a random ID made for this one question, and answers with the IDs it wants. It is not
+//   4. When some are, the app is asked who is next. It hears when each person who waits signed up and four of
+//      their answers (WAITING), under a random ID made for this one question, and answers with the IDs it wants. It is not
 //      told who anybody is, and the website does not know the order: that is the app's. More people than fit in one
 //      question go in several, and one last question is about those the app wanted out of each.
 //   5. Those people are sent. What the app answers is written beside each.
@@ -17,9 +17,9 @@
 import { newKeyPair, signedMessage } from "./message.js";
 
 /** What the app is told of a person, beside a random ID made for them here. */
-export const FIELDS = ["email", "signed_up_at", "lang", "plan", "ref_code", "biz_type", "years", "vat", "books", "app", "company_name", "answered_at"];
+export const FIELDS = ["email", "signed_up_at", "lang", "plan", "ref_code", "biz_type", "years", "vat", "books", "app", "staff", "company_name", "answered_at"];
 /** What the app is told of somebody who waits, beside that random ID. Nothing that says who they are. */
-export const WAITING = ["signed_up_at", "biz_type", "app"];
+export const WAITING = ["signed_up_at", "biz_type", "app", "staff", "books"];
 /** What is read here and never sent. */
 const OWN = ["segment"];
 /** The most people one delivery may hold. */

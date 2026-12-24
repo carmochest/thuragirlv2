@@ -9,14 +9,14 @@ The app's half, with the exact message, is in the backend's `docs/EARLY-ACCESS.m
 1. A delivery that got no answer is sent again under the same ID. The app does a delivery once.
 2. Somebody who answered the questionnaire after they were sent is sent once more, so their answers arrive. They keep their place.
 3. It asks how many places are open. That question is about nobody. It says along with it whether the run before came to its end.
-4. When some are, it asks who is next. The app hears when each person who waits signed up, what they sell and which app they use, each under a random ID made for this one question: no address and no name. The app answers with the IDs it wants and keeps nothing. A question holds 1,000 people. When more wait, it asks about each 1,000 and then once more about those the app wanted, so everybody is considered and the first of all are sent.
+4. When some are, it asks who is next. The app hears when each person who waits signed up, what they sell, which app they use, how many staff they have and who does their accounts, each under a random ID made for this one question: no address and no name. The app answers with the IDs it wants and keeps nothing. A question holds 1,000 people. When more wait, it asks about each 1,000 and then once more about those the app wanted, so everybody is considered and the first of all are sent.
 5. It sends those people, twenty at the most, and writes down what became of each: `taken`, `known`, `left_out`, or back in line.
 
 **Who is next** is for the app to say. The order is written there and nowhere else.
 
 **Never named in the question, and never sent:** a company too big for the plans on sale (`segment`), test addresses, and somebody who left only an email less than an hour ago, because they may be answering the questions right now.
 
-**What goes along:** email, sign-up time, language, plan, friend code, and the answers the app fills in for them (`FIELDS` in `src/send.js`). Never a name, a phone number or a LINE ID.
+**What goes along:** email, sign-up time, language, plan, friend code, the answers the app fills in for them, and how many staff they have (`FIELDS` in `src/send.js`). Never a name, a phone number or a LINE ID.
 
 ## What it keeps
 
