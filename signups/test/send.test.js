@@ -9,8 +9,11 @@ import { d1, signUp } from "./d1.js";
 const NOW = new Date("2027-01-18T00:05:00.000Z");
 const APP = "https://app.example";
 
+/** The stand-in's order, where a test names no other: whoever signed up first. */
+const bySignUp = (waiting) => [...waiting].sort((a, b) => a.signed_up_at.localeCompare(b.signed_up_at));
+
 /** Stands in for the app: checks every message as the app does, and gives as many places as it is told it has. */
-function app(db, { open = 20, picks = (waiting) => waiting, becomes = () => "taken" } = {}) {
+function app(db, { open = 20, picks = bySignUp, becomes = () => "taken" } = {}) {
   const it = {
     open, picks, becomes, deliveries: [], questions: 0, waiting: [], headers: [], status: 200, loseAnswer: false,
     async fetcher(url, init) {
@@ -115,13 +118,94 @@ test("who is next is for the app to say, and it is not told who anybody is", asy
   assert.ok(to.waiting[1].length === 2 && to.waiting[1].every((one) => !before.has(one.entry)));
 });
 
-test("the app is asked about a thousand people at the most, the longest standing", async () => {
+/** Many sign-ups at once, straight into the website's table: `p00000`, `p00001` and so on, who the stand-in's order below passes over. */
+const crowd = async (db, many) => {
+  await signUp(db, early, "zz@shop.co.th", { at: day(28) }); // makes the table as the website does
+  await db.batch(Array.from({ length: many }, (_, n) => db.prepare("INSERT INTO early_access (email, signed_up_at, biz_type, answered_at) VALUES (?1, ?2, 'food', ?2)").bind(`p${String(n).padStart(5, "0")}@shop.co.th`, day(1))));
+};
+/** An order for the stand-in: "other" first, then who said nothing, by sign-up; nobody else is next. */
+const byRank = (waiting) => waiting.filter((one) => one.biz_type !== "food").sort((a, b) => (a.biz_type === "other" ? 0 : 1) - (b.biz_type === "other" ? 0 : 1) || a.signed_up_at.localeCompare(b.signed_up_at));
+
+test("a thousand who cannot be next yet do not hide who comes after them", async () => {
   const db = d1();
-  await signUp(db, early, "last@shop.co.th", { at: day(9) });
-  await db.batch(Array.from({ length: 1000 }, (_, n) => db.prepare("INSERT INTO early_access (email, signed_up_at) VALUES (?1, ?2)").bind(`p${n}@shop.co.th`, day(1))));
-  const to = app(db, { picks: () => [] });
-  await go(db, to);
-  assert.deepEqual([to.waiting[0].length, to.waiting[0].some((one) => one.signed_up_at === day(9))], [1000, false]);
+  await crowd(db, 1000); // read before "zz", who is number 1,001
+  const to = app(db, { open: 3, picks: byRank });
+  assert.equal(await go(db, to), "nobody who waits is next yet");
+  assert.deepEqual(to.emails(), [["zz@shop.co.th"]]);
+  // Two questions, and a last one about the one person wanted, each with IDs of its own.
+  assert.deepEqual(to.waiting.slice(0, 3).map((one) => one.length), [1000, 1, 1]);
+  const entries = to.waiting.flat().map((one) => one.entry);
+  assert.equal(new Set(entries).size, entries.length);
+  assert.equal(to.deliveries[0].people[0].entry, to.waiting[2][0].entry);
+});
+
+test("who comes first of everybody gets the place, whichever question they were in", async () => {
+  const db = d1();
+  await crowd(db, 2100);
+  // In the first thousand by address, in the second and in the third.
+  for (const [email, at, biz_type] of [["a@shop.co.th", 1], ["p00500b@shop.co.th", 2], ["p01500b@shop.co.th", 9, "other"], ["q@shop.co.th", 3], ["r@shop.co.th", 8, "other"]]) await signUp(db, early, email, { at: day(at), ...(biz_type && { answers: { biz_type } }) });
+  const to = app(db, { open: 3, picks: byRank });
+  assert.equal(await go(db, to), "no place is open");
+  assert.deepEqual(to.emails()[0], ["r@shop.co.th", "p01500b@shop.co.th", "a@shop.co.th"]);
+  assert.deepEqual([to.deliveries.length, to.waiting.length], [1, 4]);
+});
+
+test("a question that gets no answer, or more people than one run can ask about: nobody is sent, and the run fails", async () => {
+  const db = d1();
+  await crowd(db, 1500);
+  const to = app(db, { picks: byRank });
+  for (const broken of [1, 2, 3]) {
+    let asked = 0;
+    const flaky = { fetcher: async (url, init) => { if (url.endsWith("/next") && (asked += 1) === broken) throw new Error("the line dropped"); return to.fetcher(url, init); } };
+    await assert.rejects(go(db, flaky), /line dropped/);
+  }
+  await signUp(db, early, "aa@shop.co.th", { at: day(2) });
+  await db.batch(Array.from({ length: 18_600 }, (_, n) => db.prepare("INSERT INTO early_access (email, signed_up_at) VALUES (?1, ?2)").bind(`q${n}@shop.co.th`, day(1))));
+  await assert.rejects(go(db, to), /more people wait than one run can ask about/);
+  assert.deepEqual([to.deliveries.length, await states(db), (await senderKey(db, NOW)).went], [0, {}, "failed"]);
+  // Twenty thousand fit, and one run then asks about them once.
+  await db.prepare("DELETE FROM early_access WHERE email IN (SELECT email FROM early_access WHERE email LIKE 'q%' LIMIT 102)").run();
+  const before = to.waiting.length;
+  assert.equal(await go(db, to), "sent");
+  assert.deepEqual([to.waiting.length - before, to.deliveries.length], [21, 1]);
+});
+
+test("two runs at once: nobody is sent under two deliveries, and who was sent has one", async () => {
+  const db = d1();
+  for (const [n, who] of ["a", "b"].entries()) await signUp(db, early, `${who}@shop.co.th`, { at: day(n + 1) });
+  const to = app(db, { open: 2 });
+  await senderKey(db, NOW);
+  const went = await Promise.allSettled([go(db, to), go(db, to)]);
+  assert.deepEqual(went.map((one) => one.status).sort(), ["fulfilled", "rejected"]);
+  assert.deepEqual(to.emails(), [["a@shop.co.th", "b@shop.co.th"]]);
+  assert.deepEqual(await states(db), { "a@shop.co.th": "taken", "b@shop.co.th": "taken" });
+});
+
+test("what a run says of itself, also when it fails, names nobody and holds nothing of the list", async () => {
+  const db = d1();
+  await signUp(db, early, "a@shop.co.th", { at: day(1), answers: { biz_type: "food", app: "excel" } });
+  const said = [];
+  const kept = ["log", "info", "warn", "error", "debug"].map((name) => [name, console[name]]);
+  for (const [name] of kept) console[name] = (...what) => said.push(what.join(" "));
+  const fetched = globalThis.fetch;
+  try {
+    // Refused, an answer of no sense, the line dropped after the list left, and one that goes well.
+    const env = { DB: db, APP_URL: APP };
+    const run = () => worker.scheduled({}, env).catch((error) => said.push(`${error.message}\n${error.stack}`));
+    globalThis.fetch = async (url) => (url.endsWith("/places") ? Response.json({ open: 1 }) : new Response("no", { status: 400 }));
+    await run();
+    globalThis.fetch = async (url) => Response.json(url.endsWith("/places") ? { open: 1 } : { next: "nonsense" });
+    await run();
+    globalThis.fetch = async (url) => { if (url.endsWith("/places")) return Response.json({ open: 1 }); throw new Error("the line dropped"); };
+    await run();
+    globalThis.fetch = async (url) => Response.json(url.endsWith("/places") ? { open: 1 } : { next: [] });
+    await run();
+  } finally {
+    globalThis.fetch = fetched;
+    for (const [name, was] of kept) console[name] = was;
+  }
+  assert.equal(said.length, 4);
+  assert.doesNotMatch(said.join("\n"), /shop\.co\.th|excel|food|2026-12-01T|[0-9a-f]{8}-[0-9a-f]{4}-/);
 });
 
 test("an answer about who is next that makes no sense sends nobody", async () => {

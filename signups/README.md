@@ -9,7 +9,7 @@ The app's half, with the exact message, is in the backend's `docs/EARLY-ACCESS.m
 1. A delivery that got no answer is sent again under the same ID. The app does a delivery once.
 2. Somebody who answered the questionnaire after they were sent is sent once more, so their answers arrive. They keep their place.
 3. It asks how many places are open. That question is about nobody.
-4. When some are, it asks who is next. The app hears when each person who waits signed up, what they sell and which app they use, each under a random ID made for this one question: no address and no name. The first 1,000 by sign-up are in it. The app answers with the IDs it wants and keeps nothing.
+4. When some are, it asks who is next. The app hears when each person who waits signed up, what they sell and which app they use, each under a random ID made for this one question: no address and no name. The app answers with the IDs it wants and keeps nothing. A question holds 1,000 people. When more wait, it asks about each 1,000 and then once more about those the app wanted, so everybody is considered and the first of all are sent.
 5. It sends those people, twenty at the most, and writes down what became of each: `taken`, `known`, `left_out`, or back in line.
 
 **Who is next** is for the app to say. The order is written there and nowhere else.
@@ -49,6 +49,8 @@ Before the launch, Cloudflare Access may stand before all of `app.thuragirl.com`
 The app emails our side when it has heard nothing usable for three hours or refuses a delivery, once a day at the most.
 
 A run that could not tell the app fails, so it is red under the Worker's Cron Events in Cloudflare, and the next hour tries again. "the app is not listening yet" is not a failure: the app has not been given the public key.
+
+**If the list grows long.** One run can ask about 20,000 people. Past that it fails and sends nobody, rather than leave somebody out. Cloudflare's free plan also stops a run that computes for more than 10 milliseconds, which one full question may already come near; the paid Workers plan lifts both. A run that is stopped sends nobody and shows red.
 
 ## Tests
 
