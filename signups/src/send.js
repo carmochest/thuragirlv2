@@ -4,7 +4,8 @@
 // One run:
 //   1. A delivery that got no answer is sent again under the same ID. The app does a delivery once.
 //   2. Somebody who answered the questionnaire after they were sent is sent once more, so their answers arrive.
-//   3. The app is asked how many places are open. That question is about nobody.
+//   3. The app is asked how many places are open. That question is about nobody. It also says whether the run before
+//      this one came to its end: Cloudflare may stop one halfway, and then nobody else would hear of it.
 //   4. When some are, the app is asked who is next. It hears when each person who waits signed up and two of their
 //      answers (WAITING), under a random ID made for this one question, and answers with the IDs it wants. It is not
 //      told who anybody is, and the website does not know the order: that is the app's. More people than fit in one
@@ -27,7 +28,7 @@ const MOST = 20;
 const MOST_WAITING = 1000;
 /**
  * The most such questions in one run, before the last one about who was wanted: twenty thousand people. Cloudflare's
- * free plan stops a run at 50 calls and at 50 questions to the database, and a run needs up to 21 of its own. More
+ * free plan stops a run at 50 calls and at 50 questions to the database, and a run needs up to 22 of its own. More
  * people than that and the run fails, which is seen, and sends nobody. It never leaves anybody out quietly.
  */
 const MOST_QUESTIONS = 20;
@@ -35,6 +36,8 @@ const MOST_QUESTIONS = 20;
 const ANSWERING_MS = 60 * 60 * 1000;
 /** People the app leaves out free their places again, so a run asks more than once. It never goes on for ever. */
 const ROUNDS = 5;
+/** How a run went, while it is under way or was cut off, and when it could not do its work. */
+const [STARTED, FAILED] = ["started", "failed"];
 const OUTCOMES = ["taken", "known", "left_out", "no_place"];
 
 const TABLES = [
@@ -58,12 +61,16 @@ export async function senderKey(db, now) {
 /** One run. Answers how it went in a word or two, with no person in it; throws when the app could not be told. */
 export async function run({ db, appUrl, access, fetcher = fetch, now = () => new Date(), newId = () => crypto.randomUUID() }) {
   const key = await senderKey(db, now());
-  let went = "failed";
+  const ended = (how) => db.prepare("UPDATE app_sender SET ran_at = ?1, went = ?2 WHERE id = 1").bind(now().toISOString(), how).run();
+  // Before anything else: a run that Cloudflare stops never gets to say how it went, and this then stays.
+  await ended(STARTED);
+  const finished = ![STARTED, FAILED].includes(key.went);
+  let went = FAILED;
   try {
-    went = await deliver({ db, privateKey: key.private_key, appUrl, access, fetcher, now, newId });
+    went = await deliver({ db, privateKey: key.private_key, appUrl, access, fetcher, now, newId, finished });
     return went;
   } finally {
-    await db.prepare("UPDATE app_sender SET ran_at = ?1, went = ?2 WHERE id = 1").bind(now().toISOString(), went).run();
+    await ended(went);
   }
 }
 
@@ -95,7 +102,7 @@ async function deliver(to) {
 
   let questions = 0;
   for (let round = 0; round < ROUNDS; round += 1) {
-    const places = await ask(to, "places", newId());
+    const places = await ask(to, "places", newId(), { finished: to.finished });
     if (places === null) return "the app is not listening yet";
     if (!Number.isInteger(places.open)) throw new Error("the app's answer about places cannot be read");
     if (places.open < 1) return "no place is open";

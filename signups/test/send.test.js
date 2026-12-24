@@ -15,7 +15,7 @@ const bySignUp = (waiting) => [...waiting].sort((a, b) => a.signed_up_at.localeC
 /** Stands in for the app: checks every message as the app does, and gives as many places as it is told it has. */
 function app(db, { open = 20, picks = bySignUp, becomes = () => "taken" } = {}) {
   const it = {
-    open, picks, becomes, deliveries: [], questions: 0, waiting: [], headers: [], status: 200, loseAnswer: false,
+    open, picks, becomes, deliveries: [], questions: 0, finished: [], waiting: [], headers: [], status: 200, loseAnswer: false,
     async fetcher(url, init) {
       const { message } = JSON.parse(init.body);
       const [header, payload, signature] = message.split(".");
@@ -29,7 +29,8 @@ function app(db, { open = 20, picks = bySignUp, becomes = () => "taken" } = {}) 
       it.headers.push(init.headers);
       if (it.status !== 200) return new Response("no", { status: it.status });
       if (route === "places") {
-        assert.deepEqual(Object.keys(said), ["iss", "aud", "iat", "jti"]);
+        assert.deepEqual(Object.keys(said), ["iss", "aud", "iat", "jti", "finished"]);
+        it.finished.push(said.finished);
         it.questions += 1;
         return Response.json({ open: it.open });
       }
@@ -168,6 +169,26 @@ test("a question that gets no answer, or more people than one run can ask about:
   const before = to.waiting.length;
   assert.equal(await go(db, to), "sent");
   assert.deepEqual([to.waiting.length - before, to.deliveries.length], [21, 1]);
+});
+
+test("a run stopped between its two questions, or one that fails: the next run says so, and one that ends well clears it", async () => {
+  const db = d1();
+  await signUp(db, early, "a@shop.co.th", { at: day(1) });
+  const to = app(db, { picks: () => [] });
+  await go(db, to);
+  await go(db, to);
+  // Cloudflare stops a run without a word: it never comes back from its question, and nothing after it happens.
+  let reached;
+  const stopped = new Promise((done) => { reached = done; });
+  void go(db, { fetcher: (url, init) => (url.endsWith("/next") ? (reached(), new Promise(() => {})) : to.fetcher(url, init)) });
+  await stopped;
+  assert.equal((await senderKey(db, NOW)).went, "started");
+  await go(db, to);
+  await go(db, to);
+  await assert.rejects(go(db, { fetcher: (url, init) => { if (url.endsWith("/next")) throw new Error("the line dropped"); return to.fetcher(url, init); } }), /line dropped/);
+  await go(db, to);
+  assert.deepEqual(to.finished, [true, true, true, false, true, true, false]);
+  assert.deepEqual([to.deliveries.length, await states(db)], [0, {}]);
 });
 
 test("two runs at once: nobody is sent under two deliveries, and who was sent has one", async () => {
