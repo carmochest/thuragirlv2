@@ -40,7 +40,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - You must be at least 20 years old, or have the consent of your legal representative.
 - The account owner can invite managers, bookkeepers and staff. You are responsible for what people you invite do in your account.
 - We may ask directors and shareholders to verify their identity (through our provider Didit) before some features, such as company registration, are available.
-- Each plan has a number of sign-ins. Do not share sign-ins.
+- Do not share sign-ins.
 
 ## 5. Plans, prices and payment
 
@@ -80,7 +80,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 
 ## 9. Keeping and exporting your records
 
-- You can download your books, reports and documents at any time while your account is active; for 90 days after you cancel or your trial ends without a plan; and for 12 months after your account becomes view-only because a payment failed (section 6).
+- You can download your books, reports and documents at any time while your account is active; for 90 days after you cancel or your trial ends without a plan; and for 12 months after your account becomes view-only because a payment failed (section 5).
 - Thai law requires accounting records and supporting documents to be kept for at least 5 years (longer if an authority orders it). By default we keep posted records and evidence for 5 years after the end of the fiscal year, and we lock them so they cannot be changed or deleted in that time. You can ask for 7 years.
 - If you delete your account, we remove your sign-in and personal data, and keep accounting records only for the legal period.
 
