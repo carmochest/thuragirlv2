@@ -21,4 +21,4 @@ enabled = true
 [[d1_databases]]
 binding = "DB"
 database_name = "thuragirl-waitlist"
-database_id = "TO-BE-FILLED-IN"
+database_id = "bbd70d1b-310e-4056-8b69-7e8c0fc0372c"
