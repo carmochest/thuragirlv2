@@ -1,6 +1,6 @@
 # ThuraGirl Privacy Policy
 
-Version 1.1 · Updated 22 December 2026
+Version 1.1 · Updated 2 January 2027
 
 This policy explains how ThuraGirl ("ThuraGirl", "we") collects, uses and protects personal data, as required by the Personal Data Protection Act B.E. 2562 (2019) ("PDPA"). It covers thuragirl.com, app.thuragirl.com and the ThuraGirl iPhone and Android apps.
 

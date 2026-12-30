@@ -1,6 +1,6 @@
 # ThuraGirl Terms of Service
 
-Version 1.2 · Updated 22 December 2026
+Version 1.2 · Updated 2 January 2027
 
 These terms are a contract between you and ThuraGirl ("ThuraGirl", "we", "us"). They cover the ThuraGirl website (thuragirl.com), the web app (app.thuragirl.com) and the ThuraGirl iPhone and Android apps (together, "the Service").
 
