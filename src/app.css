@@ -857,6 +857,7 @@
   .fp-ok{display:flex;gap:12px;align-items:flex-start;margin:4px 0 10px}
   .fp-ok b{font:700 16px var(--font-display);color:var(--m-ink)}
   .del-l{margin:4px 0 12px;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--m-ink)}
+  .del-l li.tbd{color:var(--m-mute);font-style:italic}
   .pill.inkb{background:var(--m-ink);color:var(--m-surface)}
   .pill.inkb:disabled{opacity:.35}
   .pill.danger-out{box-shadow:inset 0 0 0 1.5px var(--m-line)}
