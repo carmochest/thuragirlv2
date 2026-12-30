@@ -6,7 +6,10 @@
 //   2. { email, token, answers: {...} }   adds the short questionnaire to that email's row.
 //
 // The token is handed out with step 1 and is needed for step 2, so knowing somebody's email is not
-// enough to overwrite what they told us. An email that already has answers gets no new token.
+// enough to overwrite what they told us. An email that has finished the questionnaire gets no new token.
+//
+// Two of the questions need an answer: staff and books. Somebody who closes the questions before both are answered has
+// what they gave saved, and is not finished: with the same email they can go on later. A later visit fills in what is missing and changes nothing.
 // The table and any columns it lacks are created on first use.
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -53,6 +56,8 @@ const COLUMNS = {
   books: "TEXT",
   app: "TEXT",
   answered_at: "TEXT",
+  // the visit that gave the first answers
+  answers_token: "TEXT",
 };
 
 function json(body, status = 200) {
@@ -141,15 +146,26 @@ async function saveAnswers(db, b, email) {
   const phone = typeof a.phone === "string" && PHONE.test(a.phone) ? a.phone : null;
   const ref = refCode(a.ref);
 
-  const res = await withTable(db, () =>
-    db
+  const res = await withTable(db, async () => {
+    const row = await db.prepare("SELECT * FROM early_access WHERE email = ?1 AND token = ?2 AND answered_at IS NULL").bind(email, token).first();
+    if (!row) return {};
+    // The page that gave the answers may change them. A later visit only fills in what is missing.
+    const later = Boolean(row.answers_token) && row.answers_token !== token;
+    const put = (column, given) => (later ? row[column] ?? given : given);
+    const now = { staff: put("staff", v.staff), turnover: put("turnover", v.turnover), books: put("books", v.books) };
+    const finished = now.staff && now.books ? new Date().toISOString() : null;
+    return db
       .prepare(
         "UPDATE early_access SET name = ?3, company_name = ?4, phone = ?5, line_id = ?6, biz_type = ?7, years = ?8, vat = ?9, books = ?10, app = ?11, " +
-          "ref_code = COALESCE(?12, ref_code), answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
+          "ref_code = ?12, answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17, answers_token = COALESCE(answers_token, ?2) " +
+          "WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
       )
-      .bind(email, token, v.name, v.biz, phone, v.line, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString(), v.turnover, v.staff, segment(v), v.bank)
-      .run()
-  );
+      .bind(
+        email, token, put("name", v.name), put("company_name", v.biz), put("phone", phone), put("line_id", v.line), put("biz_type", v.biz_type), put("years", v.years),
+        put("vat", v.vat), now.books, put("app", v.app), put("ref_code", ref ?? row.ref_code), finished, now.turnover, now.staff, segment(now), put("bank", v.bank)
+      )
+      .run();
+  });
   if (!res.meta || !res.meta.changes) return json({ error: "token" }, 403);
   return json({ ok: true });
 }
