@@ -1518,7 +1518,7 @@
   function t(m){ return MSG[m][th() ? 1 : 0]; }
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var dlg = $("#early"), plan = "", form = $("#early-form"), em = $("#early-email"), err = $("#early-err"), go = $("#early-go");
-  var more = $("#early-more"), qf = $("#early-q"), qerr = $("#early-q-err"), qgo = $("#early-q-go"), skip = $("#early-skip"), saved = null, sent = false;
+  var more = $("#early-more"), qf = $("#early-q"), qerr = $("#early-q-err"), qgo = $("#early-q-go"), skip = $("#early-skip"), saved = null, sent = false, again = false;
   /* preview copies of the site have no database: there the form is shown but nothing is saved */
   var TRIAL = !/(^|\.)thuragirl\.com$/.test(location.hostname);
   /* a friend's link can carry the code: thuragirl.com/?ref=CODE#early */
@@ -1526,6 +1526,8 @@
   if (ref) qf.elements.ref.value = ref;
   /* ad pixels (consent.js): only sent if the visitor allowed ad cookies; never carries what was typed */
   function track(k){ if (window.tgTrack) window.tgTrack(k); }
+  /* the key to this sign-up, for this tab only, so that loading the page again does not lose the questions */
+  function key(v){ try { if (v === undefined) return sessionStorage.getItem("tg-early") || ""; if (v) sessionStorage.setItem("tg-early", v); else sessionStorage.removeItem("tg-early"); } catch (e) {} return ""; }
   function post(body, keep){ return fetch("/api/early", { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) throw r; return r.json(); }); }
   function showErr(m){ err.textContent = t(m); err.hidden = false; em.setAttribute("aria-invalid", "true"); }
   function panel(which){
@@ -1565,10 +1567,10 @@
     var v = em.value.trim();
     if (!EMAIL.test(v) || v.length > 254){ showErr("bad"); em.focus(); return; }
     go.disabled = true;
-    post({ email: v, plan: plan || "", lang: root.lang, ref: ref, company: form.company.value || "" })
+    post({ email: v, plan: plan || "", lang: root.lang, ref: ref, token: key(), company: form.company.value || "" })
       .then(function(d){
         /* the email is saved from here on; the questions are extra and never block it */
-        if (d && d.token){ saved = { email: v, token: d.token }; track("lead"); startQs(); }
+        if (d && d.token){ again = d.token === key(); key(d.token); saved = { email: v, token: d.token }; track("lead"); startQs(); }
         else done(false);
       })
       .catch(function(r){
@@ -1650,11 +1652,11 @@
     var a = answers();
     if (sent || !saved || !any(a)){ done(sent); return; }
     /* closed before the end: what was answered is saved, and opening it again goes on from the same question */
-    if (quiet && !finished()){ if (!saved.trial) post({ email: saved.email, token: saved.token, answers: a, company: "" }, true).catch(function(){}); return; }
+    if (quiet && !finished()){ if (!saved.trial) post({ email: saved.email, token: saved.token, answers: a, again: again, company: "" }, true).catch(function(){}); return; }
     if (saved.trial){ sent = true; track("answers"); done(true); return; }
     qgo.disabled = true; qerr.hidden = true;
-    post({ email: saved.email, token: saved.token, answers: a, company: "" }, quiet)
-      .then(function(){ sent = true; track("answers"); done(true); })
+    post({ email: saved.email, token: saved.token, answers: a, again: again, company: "" }, quiet)
+      .then(function(){ sent = true; key(""); track("answers"); done(true); })
       .catch(function(r){
         /* 403: this email has been answered or re-entered elsewhere; the sign-up itself is safe */
         if (quiet || (r && (r.status === 403 || r.status === 400))){ done(false); return; }

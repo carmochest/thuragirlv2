@@ -32,21 +32,51 @@ test("both answers given: finished, and the email gets no new token", async () =
 });
 
 for (const [left, given] of [["staff", { books: "firm" }], ["books", { staff: "1" }], ["both", {}]]) {
-  test(`${left} left out: what was given is saved, and the questions can be finished later`, async () => {
+  test(`${left} left out: what was given is saved, and the same visit can finish`, async () => {
     const { post, row } = website();
-    const first = await post({ email });
-    const signedUp = row(email).signed_up_at;
-    assert.equal((await post({ email, token: first.token, answers: { ...given, vat: "no", biz: "Shop" } })).status, 200);
-    assert.deepEqual([row(email).answered_at, row(email).vat, row(email).company_name], [null, "no", "Shop"]);
-    // Back another day, with the same email: a given answer stays, an empty one is filled.
-    const again = await post({ email });
-    assert.ok(again.token);
-    assert.equal((await post({ email, token: again.token, answers: { staff: "11to50", books: "nobody", vat: "yes" } })).status, 200);
-    const now = row(email);
-    assert.ok(now.answered_at);
-    assert.deepEqual([now.staff, now.books, now.vat, now.company_name, now.signed_up_at], [given.staff ?? "11to50", given.books ?? "nobody", "no", "Shop", signedUp]);
+    const { token } = await post({ email });
+    assert.equal((await post({ email, token, answers: { ...given, vat: "no" } })).status, 200);
+    assert.deepEqual([row(email).answered_at, row(email).vat], [null, "no"]);
+    await post({ email, token, answers: { staff: "11to50", books: "nobody", vat: "no" } });
+    assert.ok(row(email).answered_at);
   });
 }
+
+for (const [when, answers] of [["nothing was answered", null], ["a part was answered", { staff: "1" }], ["all was answered", { staff: "1", books: "me" }]]) {
+  test(`somebody else types the email when ${when}: no token, nothing changes, and the first visit goes on`, async () => {
+    const { post, row } = website();
+    const { token } = await post({ email, plan: "Pro" });
+    if (answers) await post({ email, token, answers });
+    const before = row(email);
+    for (const body of [{ email, plan: "Standard", ref: "OTHER", lang: "th" }, { email, token: crypto.randomUUID(), plan: "Standard", ref: "OTHER" }]) assert.deepEqual(await post(body), { status: 200, ok: true });
+    assert.equal((await post({ email, token: crypto.randomUUID(), answers: { books: "firm" } })).status, 403);
+    assert.deepEqual(row(email), before);
+    if (!before.answered_at) assert.equal((await post({ email, token, answers: { staff: "2to10", books: "me" } })).status, 200);
+    assert.equal(row(email).staff, before.answered_at ? "1" : "2to10");
+  });
+}
+
+test("the same visit after the page was loaded again: goes on, and earlier answers stay unless answered anew", async () => {
+  const { post, row } = website();
+  const { token } = await post({ email });
+  const signedUp = row(email).signed_up_at;
+  await post({ email, token, answers: { name: "Som", staff: "gt200", vat: "yes" } });
+  assert.deepEqual(await post({ email, token, plan: "Pro", ref: "nok2" }), { status: 200, ok: true, token });
+  await post({ email, token, again: true, answers: { staff: "1", books: "me", name: "" } });
+  const now = row(email);
+  assert.deepEqual([now.name, now.staff, now.segment, now.vat, now.plan, now.ref_code, now.signed_up_at], ["Som", "1", null, "yes", "Pro", "NOK2", signedUp]);
+  assert.ok(now.answered_at);
+  assert.deepEqual(await post({ email, token }), { status: 200, ok: true });
+});
+
+test("a token opens only the email it was made for", async () => {
+  const { post, row } = website();
+  const { token } = await post({ email });
+  await post({ email: "other@shop.co.th" });
+  assert.deepEqual(await post({ email: "other@shop.co.th", token }), { status: 200, ok: true });
+  assert.equal((await post({ email: "other@shop.co.th", token, answers: { staff: "1", books: "me" } })).status, 403);
+  assert.equal(row("other@shop.co.th").staff, null);
+});
 
 test("an answer that is not one of the choices counts as none", async () => {
   const { post, row } = website();
@@ -55,15 +85,7 @@ test("an answer that is not one of the choices counts as none", async () => {
   assert.deepEqual([row(email).staff, row(email).answered_at], [null, null]);
 });
 
-test("a team too large for the plans is marked, also when the answer comes later", async () => {
-  const { post, row } = website();
-  const { token } = await post({ email });
-  await post({ email, token, answers: { books: "team" } });
-  await post({ email, token: (await post({ email })).token, answers: { staff: "51to200" } });
-  assert.deepEqual([row(email).segment, row(email).books, row(email).answered_at !== null], ["enterprise_later", "team", true]);
-});
-
-test("closed and opened again on the same page: a corrected answer counts, also for a cleared one", async () => {
+test("closed and opened again on the same page: a corrected answer counts, also a cleared one", async () => {
   const { post, row } = website();
   const { token } = await post({ email });
   await post({ email, token, answers: { staff: "gt200", vat: "yes", app: "excel" } });
@@ -79,12 +101,10 @@ test("the friend code from somebody's link stays when no other is typed", async 
   assert.equal(row(email).ref_code, "NOK2");
 });
 
-test("a later visit changes no answer, friend code or mark, however often it is sent", async () => {
+test("the mark for a team too large for the plans stays when the page was loaded again and the rest is answered", async () => {
   const { post, row } = website();
-  const first = await post({ email });
-  await post({ email, token: first.token, answers: { staff: "1", name: "Som", ref: "NOK2" } });
   const { token } = await post({ email });
-  assert.equal((await post({ email, token: first.token, answers: { books: "me" } })).status, 403);
-  for (let n = 0; n < 2; n += 1) await post({ email, token, answers: { staff: "gt200", name: "Other", ref: "OTHER", vat: n ? "yes" : "no" } });
-  assert.deepEqual([row(email).staff, row(email).segment, row(email).name, row(email).ref_code, row(email).vat, row(email).answered_at], ["1", null, "Som", "NOK2", "no", null]);
+  await post({ email, token, answers: { staff: "51to200" } });
+  await post({ email, token, again: true, answers: { books: "team" } });
+  assert.deepEqual([row(email).segment, row(email).staff, row(email).books, row(email).answered_at !== null], ["enterprise_later", "51to200", "team", true]);
 });

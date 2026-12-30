@@ -5,13 +5,14 @@
 //   1. { email, plan?, lang?, ref? }      saves the email. Answers with { ok, token? }.
 //   2. { email, token, answers: {...} }   adds the short questionnaire to that email's row.
 //
-// The token is handed out with step 1 and is needed for step 2, so knowing somebody's email is not
-// enough to overwrite what they told us. An email that has finished the questionnaire gets no new token.
+// The token is handed out once, to the visit that signed the email up, and is needed for everything after it.
+// Typing an email that is on the list already changes nothing and gives no token: it proves nothing about whose it is.
 //
 // Two of the questions need an answer: staff and books. Somebody who closes the questions before both are answered has
-// what they gave saved, and is not finished: with the same email they can go on later. A later visit fills in what is missing and changes nothing.
+// what they gave saved, and is not finished: the same visit can go on.
 // The table and any columns it lacks are created on first use.
 
+const TOKEN = /^[0-9a-f-]{36}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLANS = ["Standard", "Pro"];
 
@@ -56,8 +57,6 @@ const COLUMNS = {
   books: "TEXT",
   app: "TEXT",
   answered_at: "TEXT",
-  // the visit that gave the first answers
-  answers_token: "TEXT",
 };
 
 function json(body, status = 200) {
@@ -118,25 +117,32 @@ async function signUp(db, b, email, request) {
   const country = (request.cf && request.cf.country) || null;
   const ref = refCode(b.ref);
   const token = crypto.randomUUID();
-  const row = await withTable(db, () =>
-    db
+  const mine = typeof b.token === "string" && TOKEN.test(b.token) ? b.token : null;
+  const row = await withTable(db, async () => {
+    const added = await db
       .prepare(
         "INSERT INTO early_access (email, plan, lang, country, signed_up_at, ref_code, token) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) " +
-          "ON CONFLICT(email) DO UPDATE SET plan = COALESCE(excluded.plan, early_access.plan), " +
-          "ref_code = COALESCE(early_access.ref_code, excluded.ref_code), " +
-          "token = CASE WHEN early_access.answered_at IS NULL THEN excluded.token ELSE early_access.token END " +
-          "RETURNING token, answered_at"
+          "ON CONFLICT(email) DO NOTHING RETURNING token"
       )
       .bind(email, plan, lang, country, new Date().toISOString(), ref, token)
-      .first()
-  );
-  // Already answered: no token, so the page goes straight to "you're on the list".
-  return json(row && !row.answered_at && row.token === token ? { ok: true, token } : { ok: true });
+      .first();
+    if (added || !mine) return added;
+    // The visit that signed up, once more (the page was loaded again).
+    return db
+      .prepare(
+        "UPDATE early_access SET plan = COALESCE(?3, plan), ref_code = COALESCE(ref_code, ?4) " +
+          "WHERE email = ?1 AND token = ?2 AND answered_at IS NULL RETURNING token"
+      )
+      .bind(email, mine, plan, ref)
+      .first();
+  });
+  // On the list already: no token, so the page goes straight to "you're on the list".
+  return json(row ? { ok: true, token: row.token } : { ok: true });
 }
 
 async function saveAnswers(db, b, email) {
   const token = typeof b.token === "string" ? b.token : "";
-  if (!/^[0-9a-f-]{36}$/.test(token)) return json({ error: "bad" }, 400);
+  if (!TOKEN.test(token)) return json({ error: "bad" }, 400);
   const a = b.answers;
   if (!a || typeof a !== "object" || Array.isArray(a)) return json({ error: "bad" }, 400);
 
@@ -149,15 +155,14 @@ async function saveAnswers(db, b, email) {
   const res = await withTable(db, async () => {
     const row = await db.prepare("SELECT * FROM early_access WHERE email = ?1 AND token = ?2 AND answered_at IS NULL").bind(email, token).first();
     if (!row) return {};
-    // The page that gave the answers may change them. A later visit only fills in what is missing.
-    const later = Boolean(row.answers_token) && row.answers_token !== token;
-    const put = (column, given) => (later ? row[column] ?? given : given);
+    // The page sends all its answers each time. Loaded again it no longer shows the earlier ones, and says so: they stay.
+    const put = (column, given) => (b.again === true ? given ?? row[column] : given);
     const now = { staff: put("staff", v.staff), turnover: put("turnover", v.turnover), books: put("books", v.books) };
     const finished = now.staff && now.books ? new Date().toISOString() : null;
     return db
       .prepare(
         "UPDATE early_access SET name = ?3, company_name = ?4, phone = ?5, line_id = ?6, biz_type = ?7, years = ?8, vat = ?9, books = ?10, app = ?11, " +
-          "ref_code = ?12, answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17, answers_token = COALESCE(answers_token, ?2) " +
+          "ref_code = ?12, answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 " +
           "WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
       )
       .bind(
