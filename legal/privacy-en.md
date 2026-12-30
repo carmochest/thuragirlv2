@@ -17,8 +17,9 @@ Privacy contact (data protection officer function): privacy@thuragirl.com
 | Group | Examples | Where it comes from |
 |---|---|---|
 | Account | Name, nickname, email, phone, language, password (stored only as a secure hash), passkeys, two-step sign-in settings | You |
-| Company records | Company name, tax ID, address, directors, shareholders, capital, signing rule | The DBD's public records, and you |
-| Identity checks | Result of the check (approved or not), match result against the Department of Provincial Administration (DOPA) record, last 4 digits of the ID number | Didit, our identity provider, with your consent. Didit captures the ID card or passport image and a selfie; ThuraGirl does not keep the images. |
+| Company records | Company name, tax ID, address, directors, shareholders, capital, signing rule. For a company we register, also each founder's name, phone, email and shares, their occupation, and their address when their ID shows none. Also the office papers: house registration book, rental agreement, consent letter, a map and photos of the office. These can name people who are not founders, such as a landlord | The DBD's public records, and you |
+| ID photo for a company registration | A photo of each founder's ID card or passport, which you upload so we can register the company. We read the ID number, date of birth and address from it. This is separate from the identity check below | You |
+| Identity checks (by link) | When you check your identity by link: the result (approved or not), the name on the ID and whether it matches the name you gave us, the kind of document, the country that issued it, the date of birth, and the last 4 characters of the number | Didit, our identity provider, with your consent. Didit takes the ID image and a selfie and keeps them; we receive neither image, only the details listed here. |
 | Books and documents | Bills, receipts, invoices, bank statements, sales reports, payroll data, chat messages with the assistant | You and the people in your company, and services you connect (FlowAccount, PEAK, banks, sales platforms) |
 | Billing | Plan, invoices, card brand and last 4 digits, a payment token | Beam, our payment provider. We never see or store your full card number. |
 | Messages | LINE user ID if you link LINE, notification settings, and your messages with support on LINE or by email | You and LINE |
@@ -60,7 +61,7 @@ We share personal data only with the following, under written agreements that re
 | LINE | Notifications and support chat, if you use LINE | Japan and Thailand |
 | Email services, including Google Workspace | Sending emails and answering support emails | Outside Thailand |
 | Sentry | Error reports, with personal data removed | Outside Thailand |
-| Licensed CPAs we work with | Reviewing your books | Thailand |
+| Licensed CPAs we work with | Reviewing your books, and preparing and filing a company registration we do for you. Only the people preparing the registration see the ID photo, and they send a copy to the DBD, which keeps it under its own rules | Thailand |
 | Government bodies (Revenue Department, DBD, Social Security Office, courts, police) | When the law requires it, or when you ask us to file for you | Thailand |
 
 <!-- NEEDS SURF BEFORE GOING LIVE: confirm the Anthropic and Mistral accounts exclude our data from training, and Mistral zero retention for OCR (backend docs/AI.md). -->
@@ -79,7 +80,8 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Chat conversations with the assistant, and support conversations on LINE and by email | 2 years, or until you delete your account, whichever comes first |
 | Records of what we send to AI and its answers, with numbers replaced (for receipts, bills and bank statements read as files, only the file's reference and size) | 90 days |
 | Security logs and personal data access logs | 2 years |
-| Identity check result | While the company is a client. Didit's session data is deleted when the account is deleted. |
+| Identity check result (by link, the details in section 2) | While the company is a client. Didit's session data is deleted when the account is deleted. |
+| ID photo for a company registration | Deleted within 7 days after the company is registered, or within 30 days if the registration stops. The copy filed with the DBD stays with the DBD. |
 | Data after a trial ends without payment | 90 days, then deleted except records the law requires us to keep |
 | Data of an account that became view-only because a payment failed | 12 months (you can view and export it), then deleted except records the law requires us to keep |
 | Early access sign-ups | Until you join the app, or 30 days after your invitation expires if you don't join, or until you ask us to remove them, and never more than 12 months |

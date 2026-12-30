@@ -852,15 +852,22 @@ Group">Account</td>
 <td data-label="
 
 Group">Company records</td>
-<td data-label="Examples">Company name, tax ID, address, directors, shareholders, capital, signing rule</td>
+<td data-label="Examples">Company name, tax ID, address, directors, shareholders, capital, signing rule. For a company we register, also each founder's name, phone, email and shares, their occupation, and their address when their ID shows none. Also the office papers: house registration book, rental agreement, consent letter, a map and photos of the office. These can name people who are not founders, such as a landlord</td>
 <td data-label="Where it comes from">The DBD's public records, and you</td>
 </tr>
 <tr>
 <td data-label="
 
-Group">Identity checks</td>
-<td data-label="Examples">Result of the check (approved or not), match result against the Department of Provincial Administration (DOPA) record, last 4 digits of the ID number</td>
-<td data-label="Where it comes from">Didit, our identity provider, with your consent. Didit captures the ID card or passport image and a selfie; ThuraGirl does not keep the images.</td>
+Group">ID photo for a company registration</td>
+<td data-label="Examples">A photo of each founder's ID card or passport, which you upload so we can register the company. We read the ID number, date of birth and address from it. This is separate from the identity check below</td>
+<td data-label="Where it comes from">You</td>
+</tr>
+<tr>
+<td data-label="
+
+Group">Identity checks (by link)</td>
+<td data-label="Examples">When you check your identity by link: the result (approved or not), the name on the ID and whether it matches the name you gave us, the kind of document, the country that issued it, the date of birth, and the last 4 characters of the number</td>
+<td data-label="Where it comes from">Didit, our identity provider, with your consent. Didit takes the ID image and a selfie and keeps them; we receive neither image, only the details listed here.</td>
 </tr>
 <tr>
 <td data-label="
@@ -1059,7 +1066,7 @@ Recipient">Sentry</td>
 <td data-label="
 
 Recipient">Licensed CPAs we work with</td>
-<td data-label="What for">Reviewing your books</td>
+<td data-label="What for">Reviewing your books, and preparing and filing a company registration we do for you. Only the people preparing the registration see the ID photo, and they send a copy to the DBD, which keeps it under its own rules</td>
 <td data-label="Where">Thailand</td>
 </tr>
 <tr>
@@ -1116,8 +1123,14 @@ Data">Security logs and personal data access logs</td>
 <tr>
 <td data-label="
 
-Data">Identity check result</td>
+Data">Identity check result (by link, the details in section 2)</td>
 <td data-label="Kept for">While the company is a client. Didit's session data is deleted when the account is deleted.</td>
+</tr>
+<tr>
+<td data-label="
+
+Data">ID photo for a company registration</td>
+<td data-label="Kept for">Deleted within 7 days after the company is registered, or within 30 days if the registration stops. The copy filed with the DBD stays with the DBD.</td>
 </tr>
 <tr>
 <td data-label="
@@ -1218,15 +1231,22 @@ Data">Backups</td>
 <td data-label="
 
 กลุ่ม">ข้อมูลบริษัท</td>
-<td data-label="ตัวอย่าง">ชื่อบริษัท เลขประจำตัวผู้เสียภาษี ที่อยู่ กรรมการ ผู้ถือหุ้น ทุน อำนาจลงนาม</td>
+<td data-label="ตัวอย่าง">ชื่อบริษัท เลขประจำตัวผู้เสียภาษี ที่อยู่ กรรมการ ผู้ถือหุ้น ทุน อำนาจลงนาม สำหรับบริษัทที่เราจดทะเบียนให้ มีชื่อ โทรศัพท์ อีเมล และจำนวนหุ้นของผู้ก่อตั้งแต่ละคน อาชีพ และที่อยู่หากบัตรไม่มีที่อยู่ รวมถึงเอกสารสำนักงาน ได้แก่ ทะเบียนบ้าน สัญญาเช่า หนังสือยินยอม แผนที่ และรูปถ่ายสำนักงาน ซึ่งอาจมีชื่อบุคคลที่ไม่ใช่ผู้ก่อตั้ง เช่น เจ้าของสถานที่</td>
 <td data-label="แหล่งที่มา">ข้อมูลสาธารณะของกรมพัฒนาธุรกิจการค้า และท่าน</td>
 </tr>
 <tr>
 <td data-label="
 
-กลุ่ม">การยืนยันตัวตน</td>
-<td data-label="ตัวอย่าง">ผลการตรวจ (ผ่านหรือไม่ผ่าน) ผลการเทียบกับข้อมูลกรมการปกครอง เลข 4 หลักท้ายของบัตร</td>
-<td data-label="แหล่งที่มา">Didit ผู้ให้บริการยืนยันตัวตนของเรา โดยได้รับความยินยอมจากท่าน Didit เป็นผู้ถ่ายภาพบัตรประชาชนหรือหนังสือเดินทางและภาพใบหน้าธุระเกิร์ลไม่เก็บภาพเหล่านี้</td>
+กลุ่ม">รูปบัตรสำหรับจดทะเบียนบริษัท</td>
+<td data-label="ตัวอย่าง">รูปบัตรประชาชนหรือหนังสือเดินทางของผู้ก่อตั้งแต่ละคน ที่ท่านอัปโหลดเพื่อให้เราจดทะเบียนบริษัท เราอ่านเลขบัตร วันเกิด และที่อยู่จากรูปนี้ ซึ่งแยกจากการยืนยันตัวตนด้านล่าง</td>
+<td data-label="แหล่งที่มา">ท่าน</td>
+</tr>
+<tr>
+<td data-label="
+
+กลุ่ม">การยืนยันตัวตน (ผ่านลิงก์)</td>
+<td data-label="ตัวอย่าง">เมื่อท่านยืนยันตัวตนผ่านลิงก์: ผลการตรวจ (ผ่านหรือไม่ผ่าน) ชื่อบนบัตรและผลการเทียบกับชื่อที่ท่านแจ้งไว้ ประเภทเอกสาร ประเทศที่ออกเอกสาร วันเกิด และ 4 ตัวท้ายของเลขบัตร</td>
+<td data-label="แหล่งที่มา">Didit ผู้ให้บริการยืนยันตัวตนของเรา โดยได้รับความยินยอมจากท่าน Didit เป็นผู้ถ่ายและเก็บภาพบัตรและภาพใบหน้า เราไม่ได้รับภาพทั้งสองนี้ ได้รับเพียงข้อมูลที่ระบุไว้ที่นี่</td>
 </tr>
 <tr>
 <td data-label="
@@ -1425,7 +1445,7 @@ Data">Backups</td>
 <td data-label="
 
 ผู้รับ">ผู้สอบบัญชีรับอนุญาตที่เราร่วมงานด้วย</td>
-<td data-label="เพื่อ">ตรวจทานบัญชีของท่าน</td>
+<td data-label="เพื่อ">ตรวจทานบัญชีของท่าน และจัดเตรียมและยื่นจดทะเบียนบริษัทที่เราทำให้ท่าน รูปบัตรสำหรับจดทะเบียนจะเห็นได้เฉพาะผู้จัดเตรียมเอกสารจดทะเบียน ซึ่งจะส่งสำเนาให้กรมพัฒนาธุรกิจการค้า และกรมจะเก็บตามระเบียบของกรมเอง</td>
 <td data-label="ที่ตั้ง">ประเทศไทย</td>
 </tr>
 <tr>
@@ -1482,8 +1502,14 @@ Data">Backups</td>
 <tr>
 <td data-label="
 
-ข้อมูล">ผลการยืนยันตัวตน</td>
+ข้อมูล">ผลการยืนยันตัวตนผ่านลิงก์ (รายละเอียดตามข้อ 2)</td>
 <td data-label="เก็บไว้">ตลอดเวลาที่บริษัทเป็นลูกค้า ข้อมูลเซสชันของ Didit จะถูกลบเมื่อลบบัญชีผู้ใช้</td>
+</tr>
+<tr>
+<td data-label="
+
+ข้อมูล">รูปบัตรสำหรับจดทะเบียนบริษัท</td>
+<td data-label="เก็บไว้">ลบภายใน 7 วันหลังจดทะเบียนบริษัทเสร็จ หรือภายใน 30 วันหากการจดทะเบียนหยุดลง สำเนาที่ยื่นต่อกรมพัฒนาธุรกิจการค้าจะอยู่กับกรม</td>
 </tr>
 <tr>
 <td data-label="
