@@ -1,6 +1,6 @@
 # ThuraGirl Privacy Policy
 
-Version 1.1 · Updated 2 January 2027
+Version 1.2 · Updated 8 January 2027
 
 This policy explains how ThuraGirl ("ThuraGirl", "we") collects, uses and protects personal data, as required by the Personal Data Protection Act B.E. 2562 (2019) ("PDPA"). It covers thuragirl.com, app.thuragirl.com and the ThuraGirl iPhone and Android apps.
 
@@ -18,6 +18,7 @@ Privacy contact (data protection officer function): privacy@thuragirl.com
 |---|---|---|
 | Account | Name, nickname, email, phone, language, password (stored only as a secure hash), passkeys, two-step sign-in settings | You |
 | Company records | Company name, tax ID, address, directors, shareholders, capital, signing rule. For a company we register, also each founder's name, phone, email and shares, their occupation, and their address when their ID shows none. Also the office papers: house registration book, rental agreement, consent letter, a map and photos of the office. These can name people who are not founders, such as a landlord | The DBD's public records, and you |
+| ID photo for a company registration | A photo of the ID card or passport of each founder and director, uploaded by that person or by the owner so we can register the company. A person checks that the document belongs to that person and reads the number, date of birth and address from it. This is separate from the Didit identity check below | You |
 | Identity checks (by link) | When you check your identity by link: the result (approved or not), the name on the ID and whether it matches the name you gave us, the kind of document, the country that issued it, the date of birth, and the last 4 characters of the number | Didit, our identity provider, with your consent. Didit receives the ID image and a selfie and keeps them; we receive neither image, only the details listed here. |
 | Books and documents | Bills, receipts, invoices, bank statements, sales reports, payroll data, chat messages with the assistant | You and the people in your company, and services you connect (FlowAccount, PEAK, banks, sales platforms) |
 | Billing | Plan, invoices, card brand and last 4 digits, a payment token | Beam, our payment provider. We never see or store your full card number. |
@@ -60,7 +61,7 @@ We share personal data only with the following, under written agreements that re
 | LINE | Notifications and support chat, if you use LINE | Japan and Thailand |
 | Email services, including Google Workspace | Sending emails and answering support emails | Outside Thailand |
 | Sentry | Error reports, with personal data removed | Outside Thailand |
-| Licensed CPAs we work with | Reviewing your books, and preparing and filing a company registration we do for you. | Thailand |
+| Licensed CPAs we work with | Reviewing your books, and preparing and filing a company registration we do for you. Each registration has two assigned people: one checks the ID photos, the other prepares and files the application. Only these two can open the photos, and every look is recorded. Only the person filing saves a copy, to send to the DBD, which keeps it under its own rules. Once a photo is uploaded, nobody at your company can open it again, including whoever uploaded it | Thailand |
 | Government bodies (Revenue Department, DBD, Social Security Office, courts, police) | When the law requires it, or when you ask us to file for you | Thailand |
 
 <!-- NEEDS SURF BEFORE GOING LIVE: confirm the Anthropic and Mistral accounts exclude our data from training, and Mistral zero retention for OCR (backend docs/AI.md). -->
@@ -80,6 +81,10 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Records of what we send to AI and its answers, with numbers replaced (for receipts, bills and bank statements read as files, only the file's reference and size) | 90 days |
 | Security logs and personal data access logs | 2 years |
 | Identity check result (by link, the details in section 2) | While the company is a client. Didit's session data is deleted when the account is deleted. |
+| ID photo: the company is registered, its account is closed, or a person is replaced or removed | Deleted within 7 days after the company is registered or its account is closed, or a person is replaced or removed. A photo that was never saved in the draft: within 7 days of the upload |
+| ID photo: a draft, or an application sent back to you, left unfinished | Deleted within 30 days of the last activity. The 30 days start again when the owner saves, when our side takes a step, or when an ID check is started or answered. While the application is with our side or the DBD it is not idle, and the photo stays until the company is registered, the application is sent back, or it stops |
+| ID photo: the login of whoever uploaded it is closed, and the company carries on | Deleted within 7 days, unless our side is working on the registration: then it stays until the company is registered, the application is sent back, or it stops, and at most 30 days after the login closed |
+| ID photo: copies | The DBD keeps the copy filed with it under its own rules. The person filing deletes the copy they saved within 7 days after the DBD has registered the company. We keep a photo longer than above only if the law requires it |
 | Data after a trial ends without payment | 90 days, then deleted except records the law requires us to keep |
 | Data of an account that became view-only because a payment failed | 12 months (you can view and export it), then deleted except records the law requires us to keep |
 | Early access sign-ups | Until you join the app, or 30 days after your invitation expires if you don't join, or until you ask us to remove them, and never more than 12 months |
