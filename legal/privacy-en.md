@@ -85,7 +85,7 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Data after a trial ends without payment | 90 days, then deleted except records the law requires us to keep |
 | Data of an account that became view-only because a payment failed | 12 months (you can view and export it), then deleted except records the law requires us to keep |
 | Early access sign-ups | Until you join the app, or 30 days after your invitation expires if you don't join, or until you ask us to remove them, and never more than 12 months |
-| Pilot invitations | We use your email to send your invitation and one reminder. If you don't join, we delete your email 30 days after the invitation expires |
+| Pilot invitations | We use your email to complete your sign-up, send your invitation and one reminder. If you don't join, we delete your email 30 days after the invitation expires |
 | Early access sign-up attempts: a count kept against a one-way fingerprint of the hour and your network address, to limit repeated tries. The address itself is not stored | Removed after the hour |
 | Backups | Up to 12 months, then they expire |
 
