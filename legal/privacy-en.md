@@ -10,7 +10,7 @@ This policy explains how ThuraGirl ("ThuraGirl", "we") collects, uses and protec
 - **For personal data inside a client's books** (for example employees on payroll, customers and suppliers named on invoices), the client company is the data controller and ThuraGirl processes the data on its behalf. If your data is in a client's books, please contact that company first; we will help them answer you.
 
 Controller: ThuraGirl, Bangkok, Thailand.
-Privacy contact (data protection officer function): privacy@thuragirl.com
+For privacy enquiries and requests to exercise your data protection rights, contact privacy@thuragirl.com.
 
 ## 2. What we collect
 
@@ -79,8 +79,7 @@ Our own database, files and backups are in Thailand. Some providers above proces
 | Records of what we send to AI and its answers, with numbers replaced (for receipts, bills and bank statements read as files, only the file's reference and size) | 90 days |
 | Security logs and personal data access logs | 2 years |
 | Identity check result (by link, the details in section 2) | While the company is a client. Didit's session data is deleted when the account is deleted. |
-| Data after a trial ends without payment | 90 days, then deleted except records the law requires us to keep |
-| Data of an account that became view-only because a payment failed | 12 months (you can view and export it), then deleted except records the law requires us to keep |
+| Data after a trial ends without a plan, after you cancel, or after an unpaid account becomes view-only | You keep read-only access for 12 months from the day it starts, to view and export it. The end of the 12 months does not by itself delete anything: accounting records stay for the legal period, the owner can still ask for a free export while we keep them, and we tell you before we permanently delete anything |
 | Early access sign-ups | Until you join the app, or 30 days after your invitation expires if you don't join, or until you ask us to remove them, and never more than 12 months |
 | Pilot invitations | We use your email to complete your sign-up, send your invitation and one reminder. If you don't join, we delete your email 30 days after the invitation expires |
 | Early access sign-up attempts: a count kept against a one-way fingerprint of the hour and your network address, to limit repeated tries. The address itself is not stored | Removed after the hour |

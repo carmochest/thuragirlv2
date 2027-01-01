@@ -50,11 +50,11 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - **Going over.** Bookkeeping never stops. Going over on transactions costs nothing. If you go well over on documents, we ask you before adding a top-up of ฿800 for each extra 200 documents, before VAT. If it happens two months in a row, we may suggest the bigger plan. We never move you to it without your yes.
 - **Fair use of chat.** Chat is included for running your company. If it is used far beyond that, for example by automated messages, we may slow it down for a while. We never charge extra for chat.
 - **Price changes.** We will tell you at least 30 days before a price change takes effect. It applies from your next renewal. If you do not agree, you can cancel before then.
-- **Failed payment.** We retry a failed charge on days 1, 3 and 7 and tell you each time. If it is still unpaid after 14 days, your account becomes view-only until you pay. You can still view and export your data for 12 months; after that it is deleted, except records the law requires us to keep.
+- **Failed payment.** We retry a failed charge on days 1, 3 and 7 and tell you each time. If it is still unpaid after 14 days, your account becomes view-only until you pay, with 12 months of read-only access (section 9).
 
 ## 6. Free trial, promotions and credits
 
-- **Free trial.** Your 14-day trial starts when we receive your company's first document, bank statement or platform sales report, or 30 days after the company signs up, whichever comes first. If ThuraGirl is registering your company, the 30-day waiting period begins when registration is complete. If we receive your first document before then, your trial starts as soon as we receive it. One per company tax ID, and one per verified person for companies not yet registered. No card is needed to start. During the trial you get half of the plan's monthly limits. If you do not pay by the end of the trial, your account becomes read-only and we keep your data for 90 days.
+- **Free trial.** Your 14-day trial starts when we receive your company's first document, bank statement or platform sales report, or 30 days after the company signs up, whichever comes first. If ThuraGirl is registering your company, the 30-day waiting period begins when registration is complete. If we receive your first document before then, your trial starts as soon as we receive it. One per company tax ID, and one per verified person for companies not yet registered. No card is needed to start. During the trial you get half of the plan's monthly limits. If you do not pay by the end of the trial, your account becomes read-only, with 12 months of read-only access (section 9).
 - **Free company registration, on the annual plan.** If you take an annual plan, we register your new company for free: we waive our service fee and pay the government fees. We submit the filing after your annual payment has cleared. One free registration per verified person in any 12 months. On a monthly plan, registering a private limited company currently costs a fixed ฿5,900 before VAT, with all government fees and documents included. Registration depends on the DBD approving it; we cannot guarantee a name or a date.
 - **Referral credits.** If a new company signs up with your referral code and pays, both companies receive the credit shown in the app at the time. Credit is released 30 days after the new company's first paid invoice and comes off future invoices. It cannot be paid out in cash, transferred, or used for government fees, expires after 12 months, is lost on cancellation, and is reversed if the payment is refunded. A code can only be used at sign-up. We may refuse or reverse credit for self-referrals or misuse.
 - **Catching up on earlier months.** When you join part-way through your accounting year and we bring your books up to date from the start of that year, the earlier months of that accounting year are free on the annual plan. On a monthly plan, the documents for those months are charged at the top-up rate in section 5. Years before the current accounting year are not included. We tell you the number of months and the price before we start.
@@ -66,7 +66,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - **Annual plan.** Full refund if you cancel within 14 days of the payment. One exception: if we have already filed your free company registration with the DBD, we deduct the government fees we actually paid for it from the refund. The annual plan runs for 12 months from the day it starts, whichever month your accounting year ends. After 14 days there is no refund, and the plan runs to the end of those 12 months.
 - **Paid company registration.** If a company registration you paid ฿5,900 for is withdrawn or cannot be completed, we refund it in full if we have not yet filed it with the DBD. After filing, we refund it minus the government fees we actually paid. If it was our mistake, we refund it in full.
 - Nothing in this section removes a refund right that the law gives you.
-- After cancellation your account becomes read-only. You can export your data for 90 days (see section 9).
+- After cancellation your account becomes read-only, with 12 months of read-only access (section 9).
 
 ## 8. Your data
 
@@ -79,7 +79,9 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 
 ## 9. Keeping and exporting your records
 
-- You can download your books, reports and documents at any time while your account is active; for 90 days after you cancel or your trial ends without a plan; and for 12 months after your account becomes view-only because a payment failed (section 5).
+- You can download your books, reports and documents at any time while your account is active.
+- **12 months of read-only access.** After a trial ends without a plan, after you cancel, or after your account becomes view-only because a payment is still unpaid, you keep read-only access for 12 months from the day it starts. You can view your records and dashboards, download and export them within your permissions (a full-company export is for the owner), and renew. You cannot edit entries, create new reports or send in new documents, and AI reading is off. If something you send is not recorded, we tell you.
+- **The end of the 12 months deletes nothing by itself.** Each kind of data is kept for its own period (section 6 of the privacy policy). The owner can ask for a free export while we keep the records, and we tell you before we permanently delete anything.
 - Thai law requires accounting records and supporting documents to be kept for at least 5 years (longer if an authority orders it). By default we keep posted records and evidence for 5 years after the end of the fiscal year, and we lock them so they cannot be changed or deleted in that time. You can ask for 7 years.
 - If you delete your account, we remove your sign-in and personal data, and keep accounting records only for the legal period.
 
@@ -124,13 +126,14 @@ When we process personal data on your behalf, we:
 4. use only the sub-processors listed in our Privacy Policy, under written agreements with equivalent protection, and tell you at least 30 days before adding a new one so that you can object;
 5. tell you without undue delay, and within 48 hours where possible, after we become aware of a breach affecting your data;
 6. help you respond to requests from data subjects and from the Office of the Personal Data Protection Committee;
-7. delete or return the data when the Service ends, except what the law requires us to keep;
+7. return the data through the exports in section 9 while we keep it, and delete it when its period ends, telling you first, except what the law requires us to keep;
 8. give you the information needed to show that we meet these duties.
 
 ## 15. Ending the agreement
 
 - You can end it by cancelling your plan or deleting your account.
 - We can end it with 30 days' notice, or at once if you seriously break these terms or the law requires it. If we end it without cause, we refund any unused prepaid period.
+- When it ends, you keep the 12 months of read-only access in section 9.
 - Sections 2, 8, 9, 13 and 16 continue after the agreement ends.
 
 ## 16. Law, disputes and language
