@@ -17,7 +17,7 @@ Privacy contact (data protection officer function): privacy@thuragirl.com
 | Group | Examples | Where it comes from |
 |---|---|---|
 | Account | Name, nickname, email, phone, language, password (stored only as a secure hash), passkeys, two-step sign-in settings | You |
-| Company records | Company name, tax ID, address, directors, shareholders, capital, signing rule. For a company we register, also each founder's name, phone, email and shares, their occupation, and their address when their ID shows none. Also the office papers: house registration book, rental agreement, consent letter, a map and photos of the office. These can name people who are not founders, such as a landlord | The DBD's public records, and you |
+| Company records | Company name, tax ID, address, directors, shareholders, capital, signing rule. For a company we register, also each founder's name, phone, email and shares, their occupation, and their address when their ID shows none. Also the office papers: house registration book, rental agreement, consent letter, a map and photos of the office. These can name people who are not founders, such as a landlord. We ask only for what the registration step you are using needs, so not every item above is asked for, and some uploads may not be available yet | The DBD's public records, and you |
 | Identity checks (by link) | When you check your identity by link: the result (approved or not), the name on the ID and whether it matches the name you gave us, the kind of document, the country that issued it, the date of birth, and the last 4 characters of the number | Didit, our identity provider, with your consent. Didit receives the ID image and a selfie and keeps them; we receive neither image, only the details listed here. |
 | Books and documents | Bills, receipts, invoices, bank statements, sales reports, payroll data, chat messages with the assistant | You and the people in your company, and services you connect (FlowAccount, PEAK, banks, sales platforms) |
 | Billing | Plan, invoices, card brand and last 4 digits, a payment token | Beam, our payment provider. We never see or store your full card number. |
@@ -41,7 +41,7 @@ Privacy contact (data protection officer function): privacy@thuragirl.com
 | Tell you when ThuraGirl opens and get your set-up ready, if you signed up for early access | Consent, which you can withdraw at any time |
 | Tell you about new features and offers | Legitimate interest for existing customers about similar services; consent otherwise. You can opt out at any time. |
 
-If you do not give data we need under the contract (for example, your email), we cannot open an account. If you refuse AI consent, you can still enter records by hand. If you refuse the identity check, features that need it (company registration, some promotions) are not available.
+If you do not give data we need under the contract (for example, your email), we cannot open an account. If you refuse AI consent, you can still enter records by hand. If you check your identity later, where this is offered you can still start a company registration and send it to ThuraGirl; that is not yet a filing with the DBD, and the check is still needed before any step that requires it. If you refuse the identity check, features that need it (company registration, some promotions) are not available.
 
 ## 4. Who we share it with
 
@@ -90,7 +90,7 @@ When you delete your account, we delete or anonymise your personal data, except 
 
 ## 7. How we protect it
 
-Data is encrypted in transit and at rest; ID numbers, connector passwords and other secrets are encrypted again at field level. Each client's books are separated in the database so that one client cannot see another's. Two-step sign-in is required for owners, managers and reviewing CPAs. Every view of personal data is logged. Staff access is limited, needs two-step sign-in and is recorded. An outside security test is done before launch and every year.
+Data is encrypted in transit and at rest; ID numbers, connector passwords and other secrets are encrypted again at field level. Each client's books are separated in the database so that one client cannot see another's. Two-step sign-in is required for owners, managers and reviewing CPAs. Every view of personal data is logged. Staff access is limited, needs two-step sign-in and is recorded. We plan to have independent specialists assess the security of our systems.
 
 If a personal data breach is likely to put your rights at risk, we will notify the Office of the Personal Data Protection Committee within 72 hours of learning of it, and tell you without delay if the risk is high.
 
