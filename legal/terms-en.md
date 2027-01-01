@@ -73,8 +73,7 @@ Thai law makes the business itself responsible for its accounts, tax filings and
 - **You own your data**: your documents, entries, reports and company records.
 - You give us permission to store, process and copy your data only as needed to run the Service for you, to keep it secure, and to meet our legal duties.
 - **Improving the Service.** When an entry is corrected in review, we use the correction to improve our rules and checks. We may also use de-identified and aggregated data (which no longer identifies you, your company or any person) to improve the Service and to report general statistics.
-<!-- NEEDS SURF BEFORE GOING LIVE: confirm the Anthropic and Mistral accounts exclude our data from training, and Mistral zero retention for OCR (backend docs/AI.md). -->
-- We do not sell your data. We do not allow our AI providers to train their models on your data.
+- We do not sell your data.
 - **Personal data in your books** (for example your employees, customers and suppliers): for this data you are the data controller and we process it on your behalf. The data processing terms in section 14 apply. You confirm you have a lawful basis to give it to us.
 - How we handle personal data about you is explained in our **Privacy Policy**.
 

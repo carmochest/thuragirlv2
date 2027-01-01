@@ -63,8 +63,7 @@ We share personal data only with the following, under written agreements that re
 | Licensed CPAs we work with | Reviewing your books, and preparing and filing a company registration we do for you. | Thailand |
 | Government bodies (Revenue Department, DBD, Social Security Office, courts, police) | When the law requires it, or when you ask us to file for you | Thailand |
 
-<!-- NEEDS SURF BEFORE GOING LIVE: confirm the Anthropic and Mistral accounts exclude our data from training, and Mistral zero retention for OCR (backend docs/AI.md). -->
-We do not sell personal data, and we do not allow AI providers to train their models on it.
+We do not sell personal data.
 
 ## 5. Sending data outside Thailand
 
