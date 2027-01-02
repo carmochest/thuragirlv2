@@ -2,12 +2,17 @@
 // View the list in Cloudflare: Storage & databases > D1 > thuragirl-waitlist > early_access.
 //
 // Two kinds of request, both JSON:
-//   1. { email, plan?, lang?, ref? }      saves the email. Answers with { ok, token? }.
+//   1. { email, plan?, lang?, ref? }      saves the email. Answers with { ok, token?, code? }.
+//      code is this sign-up's own friend code (thuragirl.com/?ref=CODE shares it). It is made and
+//      answered only when the email is new: entering an email that is already on the list answers
+//      exactly as before, so nobody can learn another person's code, or that they signed up.
 //   2. { email, token, answers: {...} }   adds the short questionnaire to that email's row.
 //
 // The token is handed out with step 1 and is needed for step 2, so knowing somebody's email is not
 // enough to overwrite what they told us. An email that already has answers gets no new token.
 // The table and any columns it lacks are created on first use.
+// One visitor is shown a code for at most ten emails an hour. Past that every sign-up is still saved,
+// with its code kept in the row, but the answer carries no code.
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLANS = ["Standard", "Pro"];
@@ -38,6 +43,8 @@ const COLUMNS = {
   lang: "TEXT",
   country: "TEXT",
   ref_code: "TEXT",
+  own_code: "TEXT",
+  first_token: "INTEGER",
   token: "TEXT",
   name: "TEXT",
   company_name: "TEXT",
@@ -80,6 +87,22 @@ function refCode(v) {
   return /^[A-Z0-9_-]{2,24}$/.test(s) ? s : null;
 }
 
+// A sign-up's own code to share: seven characters, none that are easily misread (no 0 O 1 I L).
+// The app's referral codes are ^[A-Z0-9]{4,16}$, so these fit there unchanged; the app's own are six
+// characters and the launch names (such as CHET) are words, so a seven-character draw meets neither.
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function newCode() {
+  const b = crypto.getRandomValues(new Uint8Array(7));
+  let s = "";
+  // 248 is the largest multiple of 31 under 256: bytes above it are drawn again, so no letter is favoured
+  for (let i = 0; i < 7; i++) {
+    let v = b[i];
+    while (v >= 248) v = crypto.getRandomValues(new Uint8Array(1))[0];
+    s += CODE_CHARS[v % 31];
+  }
+  return s;
+}
+
 async function ensureTable(db) {
   await db
     .prepare("CREATE TABLE IF NOT EXISTS early_access (email TEXT PRIMARY KEY, plan TEXT, lang TEXT, country TEXT, signed_up_at TEXT NOT NULL)")
@@ -94,6 +117,33 @@ async function ensureTable(db) {
       if (!/duplicate column/i.test(String(e && e.message))) throw e;
     }
   }
+  // no two sign-ups share a code (rows without one are not compared)
+  await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS early_access_own_code ON early_access (own_code)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS early_tries (k TEXT PRIMARY KEY, win INTEGER NOT NULL, n INTEGER NOT NULL)").run();
+}
+
+// One visitor is shown a code for ten emails an hour: past that, new and existing emails answer alike,
+// so a list of addresses cannot be tried. Nobody is turned away: many real people can share one
+// address (an office, a mobile network). The visitor is counted by a fingerprint of the hour and their
+// network address; the address itself is never stored, and counts from earlier hours are removed.
+const TRIES_PER_HOUR = 10;
+async function tooMany(db, request) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return false;
+  try {
+    const win = Math.floor(Date.now() / 3600000);
+    const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(win + ":" + ip));
+    const k = Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, "0")).join("");
+    const row = await withTable(db, () =>
+      db.prepare("INSERT INTO early_tries (k, win, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, win).first()
+    );
+    if (row && row.n === 1) await db.prepare("DELETE FROM early_tries WHERE win < ?1").bind(win).run();
+    return !!row && row.n > TRIES_PER_HOUR;
+  } catch (e) {
+    // counting must never stop a real sign-up
+    console.error("early_tries failed", e && e.message);
+    return false;
+  }
 }
 
 // Runs fn; if the table or a column is missing, creates what is missing and runs it once more.
@@ -107,26 +157,46 @@ async function withTable(db, fn) {
   }
 }
 
-async function signUp(db, b, email, request) {
+async function signUp(db, b, email, request, quiet) {
   const plan = PLANS.includes(b.plan) ? b.plan : null;
   const lang = b.lang === "th" ? "th" : "en";
   const country = (request.cf && request.cf.country) || null;
   const ref = refCode(b.ref);
   const token = crypto.randomUUID();
-  const row = await withTable(db, () =>
-    db
-      .prepare(
-        "INSERT INTO early_access (email, plan, lang, country, signed_up_at, ref_code, token) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) " +
-          "ON CONFLICT(email) DO UPDATE SET plan = COALESCE(excluded.plan, early_access.plan), " +
-          "ref_code = COALESCE(early_access.ref_code, excluded.ref_code), " +
-          "token = CASE WHEN early_access.answered_at IS NULL THEN excluded.token ELSE early_access.token END " +
-          "RETURNING token, answered_at"
-      )
-      .bind(email, plan, lang, country, new Date().toISOString(), ref, token)
-      .first()
-  );
+  const now = new Date().toISOString();
+  const save = (code) =>
+    withTable(db, () =>
+      db
+        .prepare(
+          "INSERT INTO early_access (email, plan, lang, country, signed_up_at, ref_code, token, own_code, first_token) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1) " +
+            "ON CONFLICT(email) DO UPDATE SET plan = COALESCE(excluded.plan, early_access.plan), " +
+            // Entering an email again changes neither its own code nor its friend's code: whoever types
+            // somebody's email must not be able to name themselves that person's friend. The token handed
+            // out on a repeat is marked (first_token 0), so the answers sent with it cannot set a friend's code.
+            "first_token = CASE WHEN early_access.answered_at IS NULL THEN 0 ELSE early_access.first_token END, " +
+            "token = CASE WHEN early_access.answered_at IS NULL THEN excluded.token ELSE early_access.token END " +
+            "RETURNING token, answered_at, own_code, signed_up_at"
+        )
+        .bind(email, plan, lang, country, now, ref, token, code)
+        .first()
+    );
+  // The new code may, very rarely, be one somebody already has: draw again.
+  let row;
+  for (let tries = 0; ; tries++) {
+    try {
+      row = await save(newCode());
+      break;
+    } catch (e) {
+      if (tries >= 4 || !/UNIQUE constraint failed: early_access\.own_code/i.test(String(e && e.message))) throw e;
+    }
+  }
+  // signed_up_at is written only when the row is made, so this is true for a new email alone.
+  const fresh = !!row && row.signed_up_at === now && !!row.own_code;
+  const out = { ok: true };
   // Already answered: no token, so the page goes straight to "you're on the list".
-  return json(row && !row.answered_at && row.token === token ? { ok: true, token } : { ok: true });
+  if (row && !row.answered_at && row.token === token) out.token = token;
+  if (fresh && !quiet) out.code = row.own_code;
+  return json(out);
 }
 
 async function saveAnswers(db, b, email) {
@@ -139,13 +209,15 @@ async function saveAnswers(db, b, email) {
   for (const [k, max] of Object.entries(TEXTS)) v[k] = text(a[k], max);
   for (const [k, list] of Object.entries(CHOICES)) v[k] = list.includes(a[k]) ? a[k] : null;
   const phone = typeof a.phone === "string" && PHONE.test(a.phone) ? a.phone : null;
+  // A friend's code is taken from the answers only with the token given when the row was made,
+  // only when the row holds none yet, and never the person's own code.
   const ref = refCode(a.ref);
 
   const res = await withTable(db, () =>
     db
       .prepare(
         "UPDATE early_access SET name = ?3, company_name = ?4, phone = ?5, line_id = ?6, biz_type = ?7, years = ?8, vat = ?9, books = ?10, app = ?11, " +
-          "ref_code = COALESCE(?12, ref_code), answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
+          "ref_code = CASE WHEN first_token = 1 AND ref_code IS NULL AND ?12 IS NOT own_code THEN ?12 ELSE ref_code END, answered_at = ?13, turnover = ?14, staff = ?15, segment = ?16, bank = ?17 WHERE email = ?1 AND token = ?2 AND answered_at IS NULL"
       )
       .bind(email, token, v.name, v.biz, phone, v.line, v.biz_type, v.years, v.vat, v.books, v.app, ref, new Date().toISOString(), v.turnover, v.staff, segment(v), v.bank)
       .run()
@@ -183,7 +255,10 @@ export async function onRequestPost({ request, env }) {
 
   if (!env.DB) return json({ error: "unavailable" }, 503);
   try {
-    return b.answers !== undefined ? await saveAnswers(env.DB, b, email) : await signUp(env.DB, b, email, request);
+    if (b.answers !== undefined) return await saveAnswers(env.DB, b, email);
+    // Past the limit the sign-up is still saved, so a real person on a shared network is never lost;
+    // only the code is left out of the answer, which is what an email already on the list gets too.
+    return await signUp(env.DB, b, email, request, await tooMany(env.DB, request));
   } catch (e) {
     console.error("early_access write failed", e && e.message);
     return json({ error: "unavailable" }, 503);
