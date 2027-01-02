@@ -612,6 +612,7 @@
   @media (max-width:900px){ .ftop{grid-template-columns:1fr 1fr} .fbrand{grid-column:1/-1} }
 
   /* ---------- early-access dialog ---------- */
+#early[data-paused]{outline:0}
   dialog.early{border:0;border-radius:28px;padding:36px 30px 28px;width:min(440px,calc(100vw - 32px));background:#fff;color:var(--ink);box-shadow:0 40px 80px -30px rgba(15,21,20,.5)}
   dialog.early::backdrop{background:rgba(15,21,20,.45);backdrop-filter:blur(4px)}
   @supports not (transition-behavior:allow-discrete){ dialog.early[open]{animation:up .45s var(--ease)} }
@@ -1176,7 +1177,7 @@
   </div>
 </footer>
 
-<!-- data-paused: no sign-ups until ThuraGirl Co. is registered. To open again, take it out here and set PAUSED to false in site/functions/api/early.js and early-export.js. -->
+<!-- data-paused goes together with PAUSED in site/functions/api/early.js and early-export.js -->
 <dialog class="early" id="early" aria-labelledby="early-h" data-paused>
   <button type="button" class="early-x" id="early-x" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   <div id="early-form-w">

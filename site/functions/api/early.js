@@ -9,7 +9,7 @@
 // enough to overwrite what they told us. An email that already has answers gets no new token.
 // The table and any columns it lacks are created on first use.
 
-// Sign-ups are paused until ThuraGirl Co. is registered: every request is refused before it is read,
+// Sign-ups are paused for now: every request is refused before it is read,
 // so neither an email nor a half-finished questionnaire is saved. Rows already there are untouched.
 const PAUSED = true;
 
