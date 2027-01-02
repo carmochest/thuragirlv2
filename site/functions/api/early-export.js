@@ -8,6 +8,9 @@
 // Answers { ok, count, rows: [...] }, oldest first. The questionnaire token is never returned,
 // and addresses at example.com (test rows) are left out.
 
+// Paused together with the sign-ups: the list leaves the database for nobody, so no weekly email carries it.
+const PAUSED = true;
+
 const KEY_FINGERPRINTS = [
   // "64 hex characters", one line per key
   "df2df9d363bc25e31af1da9fa634b831e59173b57e0819bfe998a2693242e8bf", // weekly sign-up email, added 2 Dec 2026
@@ -61,6 +64,7 @@ function sameText(a, b) {
 }
 
 export async function onRequestGet({ request, env }) {
+  if (PAUSED) return json({ error: "paused" }, 503);
   // A wrong or missing key looks the same as a page that is not there.
   const notFound = () => json({ error: "not found" }, 404);
   if (!KEY_FINGERPRINTS.length) return notFound();

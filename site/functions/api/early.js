@@ -9,6 +9,10 @@
 // enough to overwrite what they told us. An email that already has answers gets no new token.
 // The table and any columns it lacks are created on first use.
 
+// Sign-ups are paused for now: every request is refused before it is read,
+// so neither an email nor a half-finished questionnaire is saved. Rows already there are untouched.
+const PAUSED = true;
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PLANS = ["Standard", "Pro"];
 
@@ -155,6 +159,7 @@ async function saveAnswers(db, b, email) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (PAUSED) return json({ error: "paused" }, 503);
   const origin = request.headers.get("Origin");
   if (origin) {
     try {

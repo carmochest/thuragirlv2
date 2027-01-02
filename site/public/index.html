@@ -612,6 +612,7 @@
   @media (max-width:900px){ .ftop{grid-template-columns:1fr 1fr} .fbrand{grid-column:1/-1} }
 
   /* ---------- early-access dialog ---------- */
+#early[data-paused]{outline:0}
   dialog.early{border:0;border-radius:28px;padding:36px 30px 28px;width:min(440px,calc(100vw - 32px));background:#fff;color:var(--ink);box-shadow:0 40px 80px -30px rgba(15,21,20,.5)}
   dialog.early::backdrop{background:rgba(15,21,20,.45);backdrop-filter:blur(4px)}
   @supports not (transition-behavior:allow-discrete){ dialog.early[open]{animation:up .45s var(--ease)} }
@@ -1176,7 +1177,8 @@
   </div>
 </footer>
 
-<dialog class="early" id="early" aria-labelledby="early-h">
+<!-- data-paused goes together with PAUSED in site/functions/api/early.js and early-export.js -->
+<dialog class="early" id="early" aria-labelledby="early-h" data-paused>
   <button type="button" class="early-x" id="early-x" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
   <div id="early-form-w">
     <svg class="tg" viewBox="7 4 50 52" aria-hidden="true"><use href="#tg" x="7" y="4"/></svg>
@@ -1267,6 +1269,12 @@
         <button type="button" class="early-skip" id="early-skip"><span class="en">Skip</span><span class="th">ข้าม</span></button>
       </div>
     </form>
+  </div>
+  <div id="early-paused" hidden>
+    <svg class="tg" viewBox="7 4 50 52" aria-hidden="true"><use href="#tg" x="7" y="4"/></svg>
+    <h2 id="early-paused-h" tabindex="-1" style="outline:0"><span class="en">Early access is paused for a moment.</span><span class="th"><span class="nw">พักรับสมัครใช้ก่อนใคร</span><span class="nw">สักครู่นะคะ</span></span></h2>
+    <p><span class="en">We're getting everything ready. Please check back soon.</span><span class="th"><span class="nw">ธุระเกิร์ล</span>กำลังเตรียมทุกอย่างให้พร้อม <span class="nw">แวะมาใหม่เร็ว ๆ นี้นะคะ</span></span></p>
+    <button type="button" class="btn btn-ink" id="early-paused-x" style="margin-top:24px"><span class="en">Close</span><span class="th">ปิด</span></button>
   </div>
   <div id="early-done" class="early-done" hidden>
     <div class="early-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></div>
@@ -1519,6 +1527,9 @@
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var dlg = $("#early"), plan = "", form = $("#early-form"), em = $("#early-email"), err = $("#early-err"), go = $("#early-go");
   var more = $("#early-more"), qf = $("#early-q"), qerr = $("#early-q-err"), qgo = $("#early-q-go"), skip = $("#early-skip"), saved = null, sent = false;
+  /* paused: every link to the form opens a short note instead, and nothing is sent */
+  var PAUSED = dlg.hasAttribute("data-paused");
+  if (PAUSED) { $("#early-form-w").hidden = true; $("#early-paused").hidden = false; dlg.setAttribute("aria-labelledby", "early-paused-h"); }
   /* preview copies of the site have no database: there the form is shown but nothing is saved */
   var TRIAL = !/(^|\.)thuragirl\.com$/.test(location.hostname);
   /* a friend's link can carry the code: thuragirl.com/?ref=CODE#early */
@@ -1526,7 +1537,7 @@
   if (ref) qf.elements.ref.value = ref;
   /* ad pixels (consent.js): only sent if the visitor allowed ad cookies; never carries what was typed */
   function track(k){ if (window.tgTrack) window.tgTrack(k); }
-  function post(body, keep){ return fetch("/api/early", { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) throw r; return r.json(); }); }
+  function post(body, keep){ if (PAUSED) return Promise.reject(new Error("paused")); return fetch("/api/early", { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) throw r; return r.json(); }); }
   function showErr(m){ err.textContent = t(m); err.hidden = false; em.setAttribute("aria-invalid", "true"); }
   function panel(which){
     $("#early-form-w").hidden = which !== "form"; more.hidden = which !== "more"; $("#early-done").hidden = which !== "done";
@@ -1548,9 +1559,11 @@
   }
   function openEarly(p){
     plan = p || ""; menu(false);
+    if (PAUSED && dlg && typeof dlg.showModal !== "function"){ dlg.setAttribute("open", ""); return; }
     if (!dlg || typeof dlg.showModal !== "function"){ location.href = "mailto:hello@thuragirl.com"; return; }
     if (!dlg.open) dlg.showModal();
     root.classList.add("early-open");   /* the page behind rests while the dialog is up, so the dialog stays smooth */
+    if (PAUSED) { $("#early-paused-h").focus({ preventScroll: true }); return; }
     if ($("#early-form-w").hidden) return;
     err.hidden = true; em.removeAttribute("aria-invalid");
     setTimeout(function(){ em.focus(); }, 30);
@@ -1559,6 +1572,7 @@
   dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
   $("#early-x").addEventListener("click", function(){ dlg.close(); });
   $("#early-close").addEventListener("click", function(){ dlg.close(); });
+  $("#early-paused-x").addEventListener("click", function(){ if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); });
   em.addEventListener("input", function(){ err.hidden = true; em.removeAttribute("aria-invalid"); });
   form.addEventListener("submit", function(e){
     e.preventDefault();
